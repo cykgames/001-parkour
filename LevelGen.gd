@@ -68,6 +68,8 @@ func _ready() -> void:
 	_build_movers()
 	_build_coins()
 	_build_finish_gate()
+	_build_decorations()
+	_build_background()
 	_build_light()
 
 
@@ -95,6 +97,11 @@ func _build_layout() -> Array:
 			length = 10.0
 			bw = 6.0
 			gold = true
+		else:
+			# Width rhythm so the run is not one uniform corridor: a narrow
+			# bridge (challenge) and a wide plaza (breather) alternate. Width
+			# never touches the z-gap, so the 4.64 m jump range stays valid.
+			bw = _strip_width(i, w)
 		var z_end := z - length
 		boxes.append(_box(-bw / 2.0, z_end, bw, length, gold))
 		checkpoints.append(Vector3(0, TOP_Y + 1.5, z - 2.0))
@@ -107,6 +114,115 @@ func _build_layout() -> Array:
 			z -= g
 	goal_z = z + 5.0
 	return boxes
+
+
+## Width rhythm: narrow bridges and wide plazas alternate with the base width.
+## Purely a footprint change -- the z-gap is untouched, so jump range holds.
+func _strip_width(i: int, base: float) -> float:
+	if i % 4 == 3:
+		return base + 1.5             # wide plaza (breather)
+	if i % 3 == 1:
+		return maxf(2.5, base - 1.2)  # narrow bridge (challenge)
+	return base
+
+
+## Theme props flanking the course (trees / cacti + rocks / ice crystals).
+## Purely visual: MeshInstance3D only, no collision, placed outside the
+## [-4, 4] play lane so they never block the runner or the autopilot.
+## Seeded RNG = reproducible layout (testable, no per-run flicker).
+func _build_decorations() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1000 + Game.level_index
+	var z_top: float = 8.0
+	if _strips.size() > 0:
+		z_top = float(_strips[0]["z0"])
+	var theme: String = cfg["name"]
+	var z := z_top - 6.0
+	while z > goal_z - 4.0:
+		for side in [-1.0, 1.0]:
+			if rng.randf() < 0.78:
+				var px: float = float(side) * rng.randf_range(4.6, 7.6)
+				var pz := z + rng.randf_range(-2.0, 2.0)
+				_spawn_prop(theme, px, pz, rng)
+		z -= rng.randf_range(5.0, 9.0)
+
+
+func _spawn_prop(theme: String, x: float, z: float, rng: RandomNumberGenerator) -> void:
+	match theme:
+		"GRASSLAND":
+			_tree(x, z, rng)
+		"CANYON":
+			if rng.randf() < 0.5:
+				_cactus(x, z, rng)
+			else:
+				_rock(x, z, rng, cfg["stone"])
+		"FROST":
+			_ice_crystal(x, z, rng)
+		_:
+			_rock(x, z, rng, cfg["stone"])
+
+
+func _prop_box(x: float, y: float, z: float, size: Vector3, col: Color, rough := 0.9) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.position = Vector3(x, y, z)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = col
+	mat.roughness = rough
+	mi.material_override = mat
+	add_child(mi)
+
+
+func _tree(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	var h := rng.randf_range(2.0, 3.4)
+	_prop_box(x, TOP_Y + h / 2.0, z, Vector3(0.4, h, 0.4), cfg["dirt"], 0.95)
+	for k in 2:
+		var s := 1.9 - k * 0.6
+		_prop_box(x, TOP_Y + h + 0.3 + k * 0.8, z, Vector3(s, 0.9, s), cfg["grass"])
+
+
+func _cactus(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	var h := rng.randf_range(1.6, 2.6)
+	var g := Color(0.30, 0.55, 0.30)
+	_prop_box(x, TOP_Y + h / 2.0, z, Vector3(0.5, h, 0.5), g)
+	# one arm
+	_prop_box(x + 0.5, TOP_Y + h * 0.6, z, Vector3(0.6, 0.35, 0.35), g)
+	_prop_box(x + 0.75, TOP_Y + h * 0.6 + 0.4, z, Vector3(0.35, 0.8, 0.35), g)
+
+
+func _rock(x: float, z: float, rng: RandomNumberGenerator, col: Color) -> void:
+	var s := rng.randf_range(0.8, 1.8)
+	_prop_box(x, TOP_Y + s * 0.35, z, Vector3(s, s * 0.7, s * 0.9), col.darkened(rng.randf_range(0.0, 0.15)), 0.98)
+
+
+func _ice_crystal(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	var h := rng.randf_range(1.4, 2.8)
+	var c := Color(0.55, 0.80, 0.95)
+	_prop_box(x, TOP_Y + h / 2.0, z, Vector3(0.5, h, 0.5), c, 0.3)
+	_prop_box(x + 0.4, TOP_Y + h * 0.35, z + 0.3, Vector3(0.35, h * 0.6, 0.35), c, 0.3)
+
+
+## Distant scenery: big desaturated shapes on the horizon so the world does
+## not visibly end at the play lane. No collision, well outside [-8, 8].
+func _build_background() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 500 + Game.level_index
+	var z_top: float = 8.0
+	if _strips.size() > 0:
+		z_top = float(_strips[0]["z0"])
+	var z := z_top
+	while z > goal_z - 20.0:
+		for side in [-1.0, 1.0]:
+			var dist := rng.randf_range(15.0, 32.0)
+			var h := rng.randf_range(4.0, 13.0)
+			var w := rng.randf_range(6.0, 15.0)
+			var c: Color = cfg["stone"]
+			c = Color(c.r * 0.5, c.g * 0.5, c.b * 0.58)
+			_prop_box(float(side) * dist, TOP_Y + h / 2.0 - 2.5, z + rng.randf_range(-6.0, 6.0),
+					Vector3(w, h, w), c, 1.0)
+		z -= rng.randf_range(12.0, 20.0)
 
 
 func _build_collision(boxes: Array) -> void:
@@ -224,24 +340,32 @@ func _build_obstacles() -> void:
 		if float(s["w"]) >= 4.0:
 			eligible.append(s)
 	var n := mini(count, eligible.size())
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 700 + Game.level_index
 	for k in range(n):
 		var s: Dictionary = eligible[k]
 		var oz := (float(s["z0"]) + float(s["z1"])) / 2.0
-		var pos := Vector3(0, TOP_Y + 0.5, oz)
+		# Size + tint variety so obstacles are not identical grey cubes. Kept
+		# at x=0 so the autopilot's forward ray always sees and dodges them.
+		var oh := rng.randf_range(0.9, 1.5)
+		var ow := rng.randf_range(0.9, 1.4)
+		var pos := Vector3(0, TOP_Y + oh / 2.0, oz)
 		_obstacle_positions.append(pos)
 		var col := CollisionShape3D.new()
 		var sh := BoxShape3D.new()
-		sh.size = Vector3(1, 1, 1)
+		sh.size = Vector3(ow, oh, ow)
 		col.shape = sh
 		col.position = pos
 		_terrain_body.add_child(col)
 		var mi := MeshInstance3D.new()
 		var bm := BoxMesh.new()
-		bm.size = Vector3(1, 1, 1)
+		bm.size = Vector3(ow, oh, ow)
 		mi.mesh = bm
 		mi.position = pos
 		var mat := StandardMaterial3D.new()
-		mat.albedo_color = cfg["stone"]
+		var oc: Color = cfg["stone"]
+		oc = oc.darkened(rng.randf_range(0.0, 0.2))
+		mat.albedo_color = oc
 		mat.roughness = 0.95
 		mi.material_override = mat
 		add_child(mi)
