@@ -22,3 +22,25 @@
 - BUILD_UNVERIFIED: no Godot toolchain on this machine — GDScript changes
   statically verified only; no compile/export/on-device test performed.
 - Note: auto-run movement is world-axis fixed, so orbiting is visual only.
+
+## Scene diversification (2026-12-12)
+
+- User: "場景嚴重單調". The single straight corridor read as one long gray
+  tube. Added, all data-driven + seeded (reproducible):
+  - Width rhythm: corridor width now varies per strip (narrow 4 / mid 6 /
+    wide 8) instead of a constant 6.
+  - Theme props: trees+flowers (GRASSLAND), cacti+rocks (CANYON), ice
+    crystals (FROST) beside the course; denser in GRASSLAND.
+  - Distant desaturated backdrop so the world does not end at the course.
+  - Props are non-collision MeshInstance3D placed off the running lane;
+    strip geometry / jump math / nav untouched.
+- Files: LevelGen.gd (_build_theme_props/_build_background + prop helpers,
+  wired into _ready; _spawn_strip width rhythm), tools/test_diversity.py.
+- Tests: tools/test_diversity.py 17/17 (logs/001_diversity_test.log).
+  Headless autopilot (Godot 4.7.2): all 3 levels finish, ALL_LEVELS_DONE,
+  0 falls (logs/001_headless.log).
+- BUILD_VERIFIED (diversification) via Godot 4.7.2 headless — toolchain
+  found at %USERPROFILE%\tools\godot-4.7.2. The full game (incl. the
+  camdrag CameraRig) loads and runs headless, so those GDScript changes are
+  now compile-verified; the orbit DRAG behaviour itself is still untested
+  (headless has no touch input).
