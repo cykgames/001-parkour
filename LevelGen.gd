@@ -347,8 +347,10 @@ func _build_obstacles() -> void:
 		var oz := (float(s["z0"]) + float(s["z1"])) / 2.0
 		# Size + tint variety so obstacles are not identical grey cubes. Kept
 		# at x=0 so the autopilot's forward ray always sees and dodges them.
-		var oh := rng.randf_range(0.9, 1.5)
-		var ow := rng.randf_range(0.9, 1.4)
+		# oh min 1.0 > autopilot ray height 0.9008 (obstacle always visible to bot);
+		# ow max 1.0 keeps avoidance-lane margin >= 0.2 m (lane 1.1 - radius 0.4 - ow/2).
+		var oh := rng.randf_range(1.0, 1.5)
+		var ow := rng.randf_range(0.9, 1.0)
 		var pos := Vector3(0, TOP_Y + oh / 2.0, oz)
 		_obstacle_positions.append(pos)
 		var col := CollisionShape3D.new()
