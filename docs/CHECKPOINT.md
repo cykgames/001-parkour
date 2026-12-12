@@ -58,7 +58,12 @@
   base-1.2) but the voxel mesher truncates with int(sz.x / VOXEL), so
   0.5-0.8 m of top face was never drawn while collision stayed full-width
   (invisible but solid floor). Fix: snap both branches to whole VOXELs
-  (snappedf(..., VOXEL)); narrow-bridge floor raised 2.5 -> 3.0.
+  (snappedf(..., VOXEL)). Narrow-bridge floor 2.5 -> 2.0: 2.5 is fractional
+  and VOXEL=1.0 requires integer widths, so the floor drops to the nearest
+  whole VOXEL. Cost: FROST (base 3.0) narrow bridge is now 2.0 m (was 2.5 m),
+  the tightest path in the game -- bot-verified falls=0 / 3 stars, capsule
+  diameter 0.8 m leaves 0.6 m margin per side. (R2 review: doc previously
+  mis-stated this as "raised 2.5 -> 3.0"; corrected here.)
 - Test-first: tools/test_reviewfix.py (5 assertions). RED 2 fails on
   unmodified source -> GREEN 5/5. Logs:
   D:\cykagent-artifacts\games_fun_20261212\logs\reviewfix_RED.log /
