@@ -118,11 +118,14 @@ func _build_layout() -> Array:
 
 ## Width rhythm: narrow bridges and wide plazas alternate with the base width.
 ## Purely a footprint change -- the z-gap is untouched, so jump range holds.
+## Widths are snapped to whole VOXELs: the mesher truncates with
+## int(sz.x / VOXEL), so a fractional width would leave the top face short
+## while collision stays full-width (invisible but solid floor).
 func _strip_width(i: int, base: float) -> float:
 	if i % 4 == 3:
-		return base + 1.5             # wide plaza (breather)
+		return snappedf(base + 1.5, VOXEL)          # wide plaza (breather)
 	if i % 3 == 1:
-		return maxf(2.5, base - 1.2)  # narrow bridge (challenge)
+		return maxf(2.0, snappedf(base - 1.2, VOXEL))  # narrow bridge (challenge)
 	return base
 
 
