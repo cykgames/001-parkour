@@ -51,3 +51,20 @@
   width max capped at 1.0 (keeps 0.2m dodge margin). Parameter-level fix
   from the fun/difficulty review; headless re-run pending (BUILD_UNVERIFIED
   for this delta).
+
+## Review-fix round 2 (2026-12-12, commit 2561d76)
+
+- R1 code review HIGH: _strip_width returned fractional widths (base+1.5,
+  base-1.2) but the voxel mesher truncates with int(sz.x / VOXEL), so
+  0.5-0.8 m of top face was never drawn while collision stayed full-width
+  (invisible but solid floor). Fix: snap both branches to whole VOXELs
+  (snappedf(..., VOXEL)); narrow-bridge floor raised 2.5 -> 3.0.
+- Test-first: tools/test_reviewfix.py (5 assertions). RED 2 fails on
+  unmodified source -> GREEN 5/5. Logs:
+  D:\cykagent-artifacts\games_fun_20261212\logs\reviewfix_RED.log /
+  reviewfix_GREEN.log.
+- Regression: test_diversity.py 16/16, test_camera_orbit.py 28/28,
+  test_joystick.tscn JOYSTICK_TEST_PASS.
+- BUILD_VERIFIED (delta): headless autopilot re-run ALL_LEVELS_DONE,
+  FINAL x3 (36.91/37.49s), falls=0, 3 stars each
+  (logs\001_headless_reviewfix.log). Width rhythm still playable.
