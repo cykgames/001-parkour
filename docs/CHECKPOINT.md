@@ -44,3 +44,10 @@
   camdrag CameraRig) loads and runs headless, so those GDScript changes are
   now compile-verified; the orbit DRAG behaviour itself is still untested
   (headless has no touch input).
+
+## Review-fix round (2026-12-12, commit ee5a6b2)
+
+- Obstacle height min raised to 1.0 (above autopilot jump ray 0.9008) and
+  width max capped at 1.0 (keeps 0.2m dodge margin). Parameter-level fix
+  from the fun/difficulty review; headless re-run pending (BUILD_UNVERIFIED
+  for this delta).
