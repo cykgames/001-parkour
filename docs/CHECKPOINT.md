@@ -73,3 +73,8 @@
 - BUILD_VERIFIED (delta): headless autopilot re-run ALL_LEVELS_DONE,
   FINAL x3 (36.91/37.49s), falls=0, 3 stars each
   (logs\001_headless_reviewfix.log). Width rhythm still playable.
+
+
+## R2 評審修復（2026-12-13，commit c7b4d83）
+- code_2 非阻塞：show_finish() 補 force_release（orbit+joystick），與 toggle_pause
+  對稱。test_reviewfix 8/8 GREEN。CameraRig 滑動環視無回歸（code_2 R2 確認）。
