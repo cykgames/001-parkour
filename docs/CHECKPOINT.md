@@ -104,3 +104,9 @@
 - **評審**：6 批判者 5 PASS + 1 FAIL（visual：VOLCANO 熔岩海宣稱 vaporware）→
   修复（a89d2bc 加幾何 + 3ad48e2 no_shadow 一致）→ visual 重審 PASS → **6/6 PASS**。
 - 🔴 未 push。W2 完工。
+
+
+## W4 波次狀態（games_expand_20261213，2026-12-13）
+
+- W4（006-tomb 墓室×5 + 音樂）已收斂 6/6 全 PASS，HEAD `4a0bb22`，🔴 未 push。
+- 本 repo 無 W4 改動；W5 全線收尾 wave 待執行（畫面細緻化 + 整合測試 + 最終評審）。
