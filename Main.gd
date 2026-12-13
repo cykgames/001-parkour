@@ -3,6 +3,7 @@ extends Node3D
 ## star rating, records, next-level progression, coin burst particles.
 
 var _coin_burst: CPUParticles3D
+var _land_dust: CPUParticles3D
 var _finished_handled := false
 
 @onready var level: Node3D = $LevelGen
@@ -21,6 +22,7 @@ func _ready() -> void:
 	player.fell.connect(_on_fell)
 	hud.run_started.connect(_on_run_started)
 	_build_coin_burst()
+	_build_land_dust()
 
 
 func _build_coin_burst() -> void:
@@ -46,6 +48,33 @@ func _build_coin_burst() -> void:
 	mat.emission = Color(0.6, 0.45, 0.05)
 	_coin_burst.material_override = mat
 	add_child(_coin_burst)
+
+
+## Landing dust: a small one-shot puff at the player's feet on every landing
+## (visual only; 10 particles, no shadows, no textures).
+func _build_land_dust() -> void:
+	_land_dust = CPUParticles3D.new()
+	_land_dust.name = "LandDust"
+	_land_dust.emitting = false
+	_land_dust.one_shot = true
+	_land_dust.amount = 10
+	_land_dust.lifetime = 0.4
+	_land_dust.explosiveness = 1.0
+	_land_dust.direction = Vector3(0, 1, 0)
+	_land_dust.spread = 65.0
+	_land_dust.initial_velocity_min = 0.6
+	_land_dust.initial_velocity_max = 1.4
+	_land_dust.gravity = Vector3(0, -3.0, 0)
+	_land_dust.scale_amount_min = 0.05
+	_land_dust.scale_amount_max = 0.12
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.1, 0.1, 0.1)
+	_land_dust.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.75, 0.72, 0.66)
+	mat.roughness = 1.0
+	_land_dust.material_override = mat
+	add_child(_land_dust)
 
 
 func _process(_delta: float) -> void:
@@ -76,6 +105,9 @@ func _on_landed() -> void:
 	audio.play("land")
 	cam.add_trauma(0.12)
 	_vibrate(20)
+	# Dust puff at the feet (player origin ~0.7 above the floor when grounded).
+	_land_dust.global_position = player.position + Vector3(0, -0.62, 0)
+	_land_dust.restart()
 
 
 func _on_fell() -> void:

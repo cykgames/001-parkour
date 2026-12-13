@@ -110,3 +110,28 @@
 
 - W4（006-tomb 墓室×5 + 音樂）已收斂 6/6 全 PASS，HEAD `4a0bb22`，🔴 未 push。
 - 本 repo 無 W4 改動；W5 全線收尾 wave 待執行（畫面細緻化 + 整合測試 + 最終評審）。
+
+## W5A 畫面細緻化（2026-12-13，games_expand_20261213）
+
+- **地形材質細節（零成本）**：top face 每voxel确定性亮度抖動（`_voxel_jitter()` 格點
+  hash，±3.5%）；side face 拆雙色帶 — 頂緣 lightened 0.10 "edge trim" + 底部
+  darkened 0.12，平台邊緣讀起來像有倒角修邊。純 vertex color，無新節點/材質/shader。
+- **Prop 修邊**：mover 加深色裙邊（下半圈，walking surface 以下）；obstacle 加
+  base skirt + top rim（visual-only MeshInstance3D，無碰撞，autopilot ray 不受影響）；
+  finish gate 加 emissive gold banner 橫梁。
+- **粒子（每關 ≤1 個環境發射器 + 落地煙塵）**：`_build_ambient_particles()` —
+  每關一個 CPUParticles3D（amount 24–32，box emission 覆蓋跑道，無陰影無貼圖），
+  15 主題各自 motes：花粉/塵風/雪/餘燼(emissive)/雲絮/孢子/水晶閃光(emissive)/
+  北極光閃光(emissive)/落葉/薄霧。Main.gd `_build_land_dust()` — 落地一次性
+  10 粒煙塵（one-shot CPUParticles3D，player.landed 觸發）。
+- **燈光**：`_build_light_accents()` — 9 個主題各 ≤1 個無陰影 OmniLight（跑道中點，
+  range 13，theme-tinted）；LEVELS 資料加 `sun_energy` 鍵（0.85–1.25，_build_light
+  讀 cfg，預設 1.1 不變）。
+- **Hard constraints 遵守**：15 關不變、gaps/物理/計時未動、Player.gd/CameraRig.gd/
+  觸控語義零改動、無新 ShaderMaterial、無 lightmap。
+- **驗證（Godot 4.7.2 headless）**：boot 180 frames 0 errors；test_reviewfix 8/8、
+  test_diversity 16/16 GREEN；**全 15 關 autopilot ALL_LEVELS_DONE、全 falls=0、
+  0 error lines**（日誌 D:\cykagent-artifacts\games_expand_20261213\logs\
+  W5A_001_boot.log / W5A_001_test_reviewfix.log / W5A_001_test_diversity.log /
+  W5A_001_autopilot_all15.log）。BUILD_VERIFIED。
+- 🔴 未 push。

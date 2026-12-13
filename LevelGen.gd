@@ -61,7 +61,7 @@ const LEVELS := [
 		"stone": Color(0.70, 0.45, 0.28), "mover_col": Color(0.45, 0.30, 0.55),
 		"sky_top": Color(0.85, 0.45, 0.25), "sky_horizon": Color(0.95, 0.72, 0.45),
 		"sun": Color(1.0, 0.80, 0.55), "sun_rot": Vector3(-35, -45, 0),
-		"decor": "canyon", "horizon": "mesas", "fog": 0.005, "ambient": 0.6,
+		"decor": "canyon", "horizon": "mesas", "fog": 0.005, "ambient": 0.6, "sun_energy": 1.15,
 		"mover_amp": 2.0, "mover_period": 3.5,
 	},
 	{
@@ -71,7 +71,7 @@ const LEVELS := [
 		"stone": Color(0.60, 0.70, 0.82), "mover_col": Color(0.30, 0.65, 0.80),
 		"sky_top": Color(0.10, 0.14, 0.30), "sky_horizon": Color(0.35, 0.45, 0.65),
 		"sun": Color(0.75, 0.85, 1.0), "sun_rot": Vector3(-60, 20, 0),
-		"decor": "frost", "horizon": "iceblocks", "fog": 0.008, "ambient": 0.5,
+		"decor": "frost", "horizon": "iceblocks", "fog": 0.008, "ambient": 0.5, "sun_energy": 0.95,
 		"mover_amp": 2.2, "mover_period": 3.2,
 	},
 	{
@@ -81,7 +81,7 @@ const LEVELS := [
 		"stone": Color(0.80, 0.65, 0.40), "mover_col": Color(0.85, 0.55, 0.25),
 		"sky_top": Color(0.45, 0.65, 0.90), "sky_horizon": Color(0.95, 0.85, 0.60),
 		"sun": Color(1.0, 0.95, 0.75), "sun_rot": Vector3(-45, -60, 0),
-		"decor": "desert", "horizon": "dunes", "fog": 0.004, "ambient": 0.7,
+		"decor": "desert", "horizon": "dunes", "fog": 0.004, "ambient": 0.7, "sun_energy": 1.2,
 		# Conveyor teaching level: a slow belt (resistance) before a 2.5 m gap and a
 		# speed-up belt before a 3.0 m gap. Both change jump timing, neither is impossible.
 		"conveyors": [[1, 0.8], [3, 1.35]],
@@ -93,7 +93,7 @@ const LEVELS := [
 		"stone": Color(0.65, 0.75, 0.88), "mover_col": Color(0.35, 0.70, 0.85),
 		"sky_top": Color(0.25, 0.35, 0.55), "sky_horizon": Color(0.55, 0.68, 0.85),
 		"sun": Color(0.85, 0.92, 1.0), "sun_rot": Vector3(-55, 30, 0),
-		"decor": "icy", "horizon": "peaks", "fog": 0.007, "ambient": 0.55,
+		"decor": "icy", "horizon": "peaks", "fog": 0.007, "ambient": 0.55, "sun_energy": 1.0,
 		"mover_amp": 1.8, "mover_period": 3.8,
 		# Beam teaching level: a SHORT 14 m training beam (one notch) instead of a
 		# full-length ribbon, softening the 6 m pad -> 2 m lane transition.
@@ -106,7 +106,7 @@ const LEVELS := [
 		"stone": Color(0.35, 0.25, 0.22), "mover_col": Color(0.90, 0.35, 0.10),
 		"sky_top": Color(0.20, 0.10, 0.10), "sky_horizon": Color(0.55, 0.25, 0.15),
 		"sun": Color(1.0, 0.55, 0.30), "sun_rot": Vector3(-40, -20, 0),
-		"decor": "lava", "horizon": "caldera", "fog": 0.009, "ambient": 0.75,
+		"decor": "lava", "horizon": "caldera", "fog": 0.009, "ambient": 0.75, "sun_energy": 1.25,
 		"mover_amp": 2.4, "mover_period": 3.0,
 		"crumbles": [1],
 	},
@@ -117,7 +117,7 @@ const LEVELS := [
 		"stone": Color(0.70, 0.75, 0.82), "mover_col": Color(0.40, 0.60, 0.90),
 		"sky_top": Color(0.40, 0.60, 0.92), "sky_horizon": Color(0.80, 0.88, 0.96),
 		"sun": Color(1.0, 0.98, 0.90), "sun_rot": Vector3(-50, -40, 0),
-		"decor": "sky", "horizon": "islands", "fog": 0.010, "ambient": 0.65,
+		"decor": "sky", "horizon": "islands", "fog": 0.010, "ambient": 0.65, "sun_energy": 1.15,
 		"mover_amp": 2.0, "mover_period": 4.0,
 		"beams": [0, 3], "bounces": [5],
 	},
@@ -128,7 +128,7 @@ const LEVELS := [
 		"stone": Color(0.50, 0.45, 0.40), "mover_col": Color(0.75, 0.40, 0.65),
 		"sky_top": Color(0.35, 0.50, 0.40), "sky_horizon": Color(0.60, 0.72, 0.55),
 		"sun": Color(0.95, 0.90, 0.70), "sun_rot": Vector3(-45, 50, 0),
-		"decor": "mushroom", "horizon": "grove", "fog": 0.008, "ambient": 0.6,
+		"decor": "mushroom", "horizon": "grove", "fog": 0.008, "ambient": 0.6, "sun_energy": 1.0,
 		"bounces": [1, 4],
 	},
 	{
@@ -138,7 +138,7 @@ const LEVELS := [
 		"stone": Color(0.50, 0.45, 0.65), "mover_col": Color(0.55, 0.80, 0.90),
 		"sky_top": Color(0.12, 0.10, 0.22), "sky_horizon": Color(0.30, 0.25, 0.45),
 		"sun": Color(0.70, 0.65, 0.95), "sun_rot": Vector3(-60, -10, 0),
-		"decor": "crystal", "horizon": "crystals", "fog": 0.011, "ambient": 0.45,
+		"decor": "crystal", "horizon": "crystals", "fog": 0.011, "ambient": 0.45, "sun_energy": 0.9,
 		"mover_amp": 1.6, "mover_period": 3.5,
 		"conveyors": [[0, 1.35]], "crumbles": [3],
 	},
@@ -149,7 +149,7 @@ const LEVELS := [
 		"stone": Color(0.58, 0.58, 0.62), "mover_col": Color(0.45, 0.55, 0.70),
 		"sky_top": Color(0.35, 0.50, 0.75), "sky_horizon": Color(0.70, 0.78, 0.88),
 		"sun": Color(1.0, 0.95, 0.85), "sun_rot": Vector3(-50, -55, 0),
-		"decor": "mountain", "horizon": "range", "fog": 0.009, "ambient": 0.6,
+		"decor": "mountain", "horizon": "range", "fog": 0.009, "ambient": 0.6, "sun_energy": 1.05,
 		"mover_amp": 2.5, "mover_period": 3.2,
 		"beams": [2, 5], "bounces": [0],
 	},
@@ -160,7 +160,7 @@ const LEVELS := [
 		"stone": Color(0.55, 0.55, 0.50), "mover_col": Color(0.30, 0.60, 0.45),
 		"sky_top": Color(0.40, 0.62, 0.55), "sky_horizon": Color(0.72, 0.82, 0.68),
 		"sun": Color(0.98, 0.95, 0.80), "sun_rot": Vector3(-45, 40, 0),
-		"decor": "bamboo", "horizon": "forest", "fog": 0.008, "ambient": 0.6,
+		"decor": "bamboo", "horizon": "forest", "fog": 0.008, "ambient": 0.6, "sun_energy": 1.05,
 		"mover_amp": 2.0, "mover_period": 3.6,
 		"conveyors": [[1, 1.35]], "crumbles": [4],
 	},
@@ -171,7 +171,7 @@ const LEVELS := [
 		"stone": Color(0.55, 0.53, 0.50), "mover_col": Color(0.60, 0.50, 0.40),
 		"sky_top": Color(0.30, 0.32, 0.40), "sky_horizon": Color(0.58, 0.55, 0.52),
 		"sun": Color(0.90, 0.85, 0.75), "sun_rot": Vector3(-48, -35, 0),
-		"decor": "ruins", "horizon": "ruins", "fog": 0.007, "ambient": 0.55,
+		"decor": "ruins", "horizon": "ruins", "fog": 0.007, "ambient": 0.55, "sun_energy": 0.95,
 		"mover_amp": 2.2, "mover_period": 3.4,
 		"beams": [1], "crumbles": [3],
 	},
@@ -182,7 +182,7 @@ const LEVELS := [
 		"stone": Color(0.50, 0.58, 0.68), "mover_col": Color(0.40, 0.75, 0.70),
 		"sky_top": Color(0.08, 0.12, 0.25), "sky_horizon": Color(0.20, 0.45, 0.50),
 		"sun": Color(0.65, 0.85, 0.90), "sun_rot": Vector3(-62, 15, 0),
-		"decor": "aurora", "horizon": "aurora", "fog": 0.006, "ambient": 0.4,
+		"decor": "aurora", "horizon": "aurora", "fog": 0.006, "ambient": 0.4, "sun_energy": 0.85,
 		"mover_amp": 1.8, "mover_period": 4.2,
 		"bounces": [2], "conveyors": [[4, 1.35]],
 	},
@@ -193,7 +193,7 @@ const LEVELS := [
 		"stone": Color(0.55, 0.62, 0.70), "mover_col": Color(0.35, 0.65, 0.75),
 		"sky_top": Color(0.30, 0.45, 0.62), "sky_horizon": Color(0.68, 0.78, 0.85),
 		"sun": Color(0.92, 0.95, 1.0), "sun_rot": Vector3(-52, -25, 0),
-		"decor": "mirror", "horizon": "mirror", "fog": 0.005, "ambient": 0.65,
+		"decor": "mirror", "horizon": "mirror", "fog": 0.005, "ambient": 0.65, "sun_energy": 1.0,
 		"mover_amp": 2.4, "mover_period": 3.0,
 		"beams": [0, 2],
 	},
@@ -208,7 +208,7 @@ const LEVELS := [
 		"stone": Color(0.32, 0.31, 0.34), "mover_col": Color(0.95, 0.55, 0.15),
 		"sky_top": Color(0.30, 0.26, 0.18), "sky_horizon": Color(0.45, 0.40, 0.30),
 		"sun": Color(1.0, 0.90, 0.60), "sun_rot": Vector3(-42, -15, 0),
-		"decor": "volcano", "horizon": "ash", "fog": 0.011, "ambient": 0.5,
+		"decor": "volcano", "horizon": "ash", "fog": 0.011, "ambient": 0.5, "sun_energy": 1.15,
 		"mover_amp": 2.0, "mover_period": 3.8,
 		"crumbles": [1], "bounces": [3],
 	},
@@ -252,6 +252,8 @@ func _ready() -> void:
 	_build_decorations()
 	_build_background()
 	_build_light()
+	_build_ambient_particles()
+	_build_light_accents()
 
 
 func _box(x: float, zmin: float, w: float, length: float, gold: bool) -> Dictionary:
@@ -876,9 +878,18 @@ func _build_single_mesh(key: Vector2i, quads: Array) -> void:
 	add_child(mi)
 
 
+## Deterministic per-voxel brightness jitter (hash of grid coords) so large flat
+## surfaces read as subtly textured without extra nodes, textures or shaders
+## (mobile-cheap: pure vertex colour, zero runtime cost).
+func _voxel_jitter(x: int, z: int) -> float:
+	var h := (x * 73856093) ^ (z * 19349663)
+	return (float(h % 97) / 97.0 - 0.5) * 0.07
+
+
 func _emit_top(verts: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, x0: float, z0: float, gold: bool) -> void:
 	var y := TOP_Y
 	var c := Color(1.0, 0.8, 0.2) if gold else _col_grass
+	c = c.lightened(_voxel_jitter(int(x0), int(z0)))
 	var a := Vector3(x0, y, z0)
 	var b := Vector3(x0 + VOXEL, y, z0)
 	var cc := Vector3(x0 + VOXEL, y, z0 + VOXEL)
@@ -892,16 +903,26 @@ func _emit_top(verts: PackedVector3Array, normals: PackedVector3Array, colors: P
 
 func _emit_sides(verts: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, mn: Vector3, sz: Vector3, gold: bool) -> void:
 	var c := Color(1.0, 0.8, 0.2) if gold else _col_dirt
+	c = c.lightened(_voxel_jitter(int(mn.x), int(mn.z)))
 	var y0 := mn.y
 	var y1 := TOP_Y
 	var x0 := mn.x
 	var x1 := mn.x + sz.x
 	var z0 := mn.z
 	var z1 := mn.z + sz.z
-	_quads(verts, normals, colors, [Vector3(x0, y0, z1), Vector3(x0, y0, z0), Vector3(x0, y1, z0), Vector3(x0, y1, z1)], Vector3.LEFT, c)
-	_quads(verts, normals, colors, [Vector3(x1, y0, z0), Vector3(x1, y0, z1), Vector3(x1, y1, z1), Vector3(x1, y1, z0)], Vector3.RIGHT, c)
-	_quads(verts, normals, colors, [Vector3(x1, y0, z1), Vector3(x0, y0, z1), Vector3(x0, y1, z1), Vector3(x1, y1, z1)], Vector3.BACK, c)
-	_quads(verts, normals, colors, [Vector3(x0, y0, z0), Vector3(x1, y0, z0), Vector3(x1, y1, z0), Vector3(x0, y1, z0)], Vector3.FORWARD, c)
+	# Two-tone side bands: a lighter "edge trim" strip along the top rim and a
+	# darker base, so platform edges read as bevelled trim instead of flat walls.
+	var ym := y0 + (y1 - y0) * 0.7
+	var c_trim := c.lightened(0.10)
+	var c_base := c.darkened(0.12)
+	_quads(verts, normals, colors, [Vector3(x0, y0, z1), Vector3(x0, y0, z0), Vector3(x0, ym, z0), Vector3(x0, ym, z1)], Vector3.LEFT, c_base)
+	_quads(verts, normals, colors, [Vector3(x0, ym, z1), Vector3(x0, ym, z0), Vector3(x0, y1, z0), Vector3(x0, y1, z1)], Vector3.LEFT, c_trim)
+	_quads(verts, normals, colors, [Vector3(x1, y0, z0), Vector3(x1, y0, z1), Vector3(x1, ym, z1), Vector3(x1, ym, z0)], Vector3.RIGHT, c_base)
+	_quads(verts, normals, colors, [Vector3(x1, ym, z0), Vector3(x1, ym, z1), Vector3(x1, y1, z1), Vector3(x1, y1, z0)], Vector3.RIGHT, c_trim)
+	_quads(verts, normals, colors, [Vector3(x1, y0, z1), Vector3(x0, y0, z1), Vector3(x0, ym, z1), Vector3(x1, ym, z1)], Vector3.BACK, c_base)
+	_quads(verts, normals, colors, [Vector3(x1, ym, z1), Vector3(x0, ym, z1), Vector3(x0, y1, z1), Vector3(x1, y1, z1)], Vector3.BACK, c_trim)
+	_quads(verts, normals, colors, [Vector3(x0, y0, z0), Vector3(x1, y0, z0), Vector3(x1, ym, z0), Vector3(x0, ym, z0)], Vector3.FORWARD, c_base)
+	_quads(verts, normals, colors, [Vector3(x0, ym, z0), Vector3(x1, ym, z0), Vector3(x1, y1, z0), Vector3(x0, y1, z0)], Vector3.FORWARD, c_trim)
 
 
 func _quads(verts: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, corners: Array, n: Vector3, c: Color) -> void:
@@ -956,6 +977,22 @@ func _build_obstacles() -> void:
 		oc = oc.darkened(rng.randf_range(0.0, 0.2))
 		mi.material_override = _mat(oc, 0.95)
 		add_child(mi)
+		# Trim: darker base skirt + lighter top rim (visual only, no collision;
+		# the autopilot ray sees the real collision box, unaffected by decor).
+		var skirt := MeshInstance3D.new()
+		var sbm := BoxMesh.new()
+		sbm.size = Vector3(ow + 0.07, oh * 0.22, ow + 0.07)
+		skirt.mesh = sbm
+		skirt.position = Vector3(0, TOP_Y + oh * 0.11, oz)
+		skirt.material_override = _mat(oc.darkened(0.25), 0.95)
+		add_child(skirt)
+		var rim := MeshInstance3D.new()
+		var rbm := BoxMesh.new()
+		rbm.size = Vector3(ow + 0.07, 0.12, ow + 0.07)
+		rim.mesh = rbm
+		rim.position = Vector3(0, TOP_Y + oh - 0.06, oz)
+		rim.material_override = _mat(oc.lightened(0.18), 0.9)
+		add_child(rim)
 
 
 func _build_movers() -> void:
@@ -980,6 +1017,15 @@ func _build_movers() -> void:
 		mi.mesh = bm
 		mi.material_override = _mat(cfg["mover_col"], 0.7)
 		body.add_child(mi)
+		# Two-tone trim: a darker skirt band around the lower half (visual only,
+		# below the walking surface; no collision, no gameplay impact).
+		var skirt := MeshInstance3D.new()
+		var sm := BoxMesh.new()
+		sm.size = Vector3(MOVER_SIZE + 0.08, THICK * 0.45, MOVER_SIZE + 0.08)
+		skirt.mesh = sm
+		skirt.position = Vector3(0, -THICK * 0.22, 0)
+		skirt.material_override = _mat(cfg["mover_col"].darkened(0.35), 0.85)
+		body.add_child(skirt)
 		add_child(body)
 		movers.append({"body": body, "amp": amp, "period": period, "phase": float(g["i"]) * 1.3, "z": ze - 4.0})
 		# A coin riding on the platform.
@@ -1312,6 +1358,9 @@ func _build_finish_gate() -> void:
 		pillar.material_override = _mat(Color(1.0, 0.8, 0.2), 0.5, Color(0.4, 0.3, 0.05), true)
 		pillar.position = Vector3(px, TOP_Y + 2.0, goal_z)
 		add_child(pillar)
+	# Banner strip between the pillars (visual accent, emissive gold).
+	_prop_box(0, TOP_Y + 3.7, goal_z, Vector3(6.6, 0.35, 0.25), Color(1.0, 0.8, 0.2), 0.5,
+			Color(0.5, 0.38, 0.05), true)
 
 
 func _build_light() -> void:
@@ -1319,7 +1368,7 @@ func _build_light() -> void:
 	sun.name = "Sun"
 	sun.rotation_degrees = cfg["sun_rot"]
 	sun.light_color = cfg["sun"]
-	sun.light_energy = 1.1
+	sun.light_energy = float(cfg.get("sun_energy", 1.1))
 	sun.shadow_enabled = true
 	add_child(sun)
 	var env := WorldEnvironment.new()
@@ -1341,6 +1390,162 @@ func _build_light() -> void:
 	e.fog_density = float(cfg.get("fog", 0.006))
 	env.environment = e
 	add_child(env)
+
+
+## Per-theme ambient particle accent: ONE low-count CPUParticles3D per level
+## (amount <= 32, no shadows, no textures, box emission over the course).
+## Purely visual: no collision, no gameplay impact. Themes map to motes that
+## drift / fall / rise (pollen, snow, embers, spores, mist, ...).
+func _build_ambient_particles() -> void:
+	var theme: String = cfg.get("decor", "")
+	var z_top: float = 8.0
+	if _strips.size() > 0:
+		z_top = float(_strips[0]["z0"])
+	var mid_z := (z_top + goal_z) / 2.0
+	var half_len := (z_top - goal_z) / 2.0 + 4.0
+	var p := CPUParticles3D.new()
+	p.name = "AmbientMotes"
+	p.amount = 24
+	p.lifetime = 4.0
+	p.preprocess = 2.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.position = Vector3(0, 2.0, mid_z)
+	p.emission_box_extents = Vector3(7.0, 2.2, half_len)
+	p.scale_amount_min = 0.05
+	p.scale_amount_max = 0.11
+	var col := Color(1, 1, 1)
+	var emis := Color(0, 0, 0)
+	match theme:
+		"grass":
+			col = Color(0.85, 0.92, 0.55)  # pollen motes
+			p.gravity = Vector3(0, 0.04, 0)
+			p.direction = Vector3(0, 1, 0)
+			p.spread = 70.0
+			p.initial_velocity_min = 0.08
+			p.initial_velocity_max = 0.25
+		"canyon", "desert", "ruins":
+			col = Color(0.82, 0.72, 0.55)  # wind-blown dust
+			p.gravity = Vector3(0, -0.03, 0)
+			p.direction = Vector3(0.5, 0.05, 0)
+			p.spread = 45.0
+			p.initial_velocity_min = 0.15
+			p.initial_velocity_max = 0.4
+		"frost", "icy", "mountain":
+			col = Color(0.92, 0.96, 1.0)  # falling snow
+			p.amount = 32
+			p.gravity = Vector3(0, -0.55, 0)
+			p.direction = Vector3(0, -1, 0)
+			p.spread = 22.0
+			p.initial_velocity_min = 0.25
+			p.initial_velocity_max = 0.55
+		"lava", "volcano":
+			col = Color(1.0, 0.5, 0.12)  # rising embers (emissive)
+			emis = Color(0.85, 0.3, 0.05)
+			p.gravity = Vector3(0, 0.45, 0)
+			p.direction = Vector3(0, 1, 0)
+			p.spread = 28.0
+			p.initial_velocity_min = 0.35
+			p.initial_velocity_max = 0.8
+		"sky":
+			col = Color(0.95, 0.97, 1.0)  # cloud wisps
+			p.gravity = Vector3(0, 0.02, 0)
+			p.direction = Vector3(0.4, 0.1, 0)
+			p.spread = 50.0
+			p.initial_velocity_min = 0.1
+			p.initial_velocity_max = 0.3
+			p.scale_amount_min = 0.10
+			p.scale_amount_max = 0.20
+		"mushroom":
+			col = Color(0.95, 0.6, 0.7)  # drifting spores
+			p.gravity = Vector3(0, 0.06, 0)
+			p.direction = Vector3(0, 1, 0)
+			p.spread = 65.0
+			p.initial_velocity_min = 0.08
+			p.initial_velocity_max = 0.22
+		"crystal":
+			col = Color(0.55, 0.85, 1.0)  # crystal sparkles (emissive)
+			emis = Color(0.2, 0.45, 0.6)
+			p.gravity = Vector3(0, 0.1, 0)
+			p.direction = Vector3(0, 1, 0)
+			p.spread = 55.0
+			p.initial_velocity_min = 0.12
+			p.initial_velocity_max = 0.35
+		"aurora":
+			col = Color(0.5, 0.95, 0.85)  # aurora sparkles (emissive)
+			emis = Color(0.15, 0.5, 0.42)
+			p.gravity = Vector3(0, 0.12, 0)
+			p.direction = Vector3(0, 1, 0)
+			p.spread = 55.0
+			p.initial_velocity_min = 0.12
+			p.initial_velocity_max = 0.35
+		"bamboo":
+			col = Color(0.55, 0.75, 0.35)  # falling leaves
+			p.gravity = Vector3(0, -0.35, 0)
+			p.direction = Vector3(0.3, -1, 0)
+			p.spread = 30.0
+			p.initial_velocity_min = 0.2
+			p.initial_velocity_max = 0.45
+		"mirror":
+			col = Color(0.75, 0.87, 0.95)  # low mist
+			p.gravity = Vector3(0, -0.02, 0)
+			p.direction = Vector3(0.5, 0, 0.1)
+			p.spread = 40.0
+			p.initial_velocity_min = 0.1
+			p.initial_velocity_max = 0.3
+			p.scale_amount_min = 0.08
+			p.scale_amount_max = 0.16
+		_:
+			return
+	var bm := BoxMesh.new()
+	bm.size = Vector3(1, 1, 1)
+	p.mesh = bm
+	p.material_override = _mat(col, 0.6, emis, emis != Color(0, 0, 0))
+	# Keep the culling box in sync with the (large) emission volume.
+	p.visibility_aabb = AABB(Vector3(-8, -4, -half_len - 2.0),
+			Vector3(16, 10, 2.0 * half_len + 4.0))
+	add_child(p)
+
+
+## Per-theme light accent: at most ONE shadow-free OmniLight near the course
+## centre, tinted to the theme (mobile-cheap: no shadows, modest range/energy).
+func _build_light_accents() -> void:
+	var z_top: float = 8.0
+	if _strips.size() > 0:
+		z_top = float(_strips[0]["z0"])
+	var mid_z := (z_top + goal_z) / 2.0
+	var theme: String = cfg.get("decor", "")
+	var accent := Color(0, 0, 0)
+	var energy := 0.0
+	var y := 2.0
+	match theme:
+		"lava":
+			accent = Color(1.0, 0.45, 0.15); energy = 1.4; y = 1.6
+		"volcano":
+			accent = Color(1.0, 0.5, 0.2); energy = 1.0; y = 1.6
+		"crystal":
+			accent = Color(0.45, 0.8, 1.0); energy = 1.0; y = 2.0
+		"aurora":
+			accent = Color(0.3, 0.95, 0.7); energy = 0.9; y = 2.4
+		"sky":
+			accent = Color(1.0, 0.85, 0.55); energy = 0.7; y = 2.0
+		"mushroom":
+			accent = Color(0.95, 0.55, 0.6); energy = 0.7; y = 1.6
+		"frost":
+			accent = Color(0.6, 0.8, 1.0); energy = 0.55; y = 2.0
+		"icy":
+			accent = Color(0.65, 0.85, 1.0); energy = 0.5; y = 2.0
+		"mirror":
+			accent = Color(0.7, 0.85, 1.0); energy = 0.5; y = 1.6
+		_:
+			return
+	var l := OmniLight3D.new()
+	l.name = "ThemeAccent"
+	l.position = Vector3(0, y, mid_z)
+	l.light_color = accent
+	l.light_energy = energy
+	l.omni_range = 13.0
+	l.shadow_enabled = false
+	add_child(l)
 
 
 func _physics_process(delta: float) -> void:
