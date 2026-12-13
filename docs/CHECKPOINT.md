@@ -135,3 +135,12 @@
   W5A_001_boot.log / W5A_001_test_reviewfix.log / W5A_001_test_diversity.log /
   W5A_001_autopilot_all15.log）。BUILD_VERIFIED。
 - 🔴 未 push。
+
+
+## W5 收尾狀態（games_expand_20261213，2026-12-13）— 🏁 主軸完工
+
+- W5 全線收尾收斂：批判輪 6/6 PASS → 審核 R1 5/6（002 perf blocker）→ W5FIX → **R2 6/6 全 PASS**。
+- 本 repo W5 commits：見 git log（W5A visual polish + W5B integration helper + 如有 W5FIX）。
+- 整合測試：`tools/w5_count.tscn`（section=count/lights/music/det）；driver 在 artifacts `tools/w5_integration.py`。
+- 票檔：`D:\cykagent-artifacts\games_expand_20261213\logs\W5_critique_*.md` / `W5_review_*.md` / `W5R2_review_*.md`。
+- 🔴 未 push。
