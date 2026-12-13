@@ -61,7 +61,11 @@ func _vibrate(ms: int) -> void:
 
 
 func _on_run_started() -> void:
-	audio.start_bgm()
+	# BGM is now procedural per-level via the Music autoload (the old
+	# audio.start_bgm() single-loop was removed together with bgm.wav in W2).
+	var music := get_node_or_null("/root/Music")
+	if music != null and music.has_method("play_track"):
+		music.play_track(music.track_for_level(level.cfg["name"]))
 
 
 func _on_jumped() -> void:

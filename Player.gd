@@ -21,6 +21,10 @@ signal fell
 var input_dir := Vector2.ZERO
 var started := false
 var autopilot := false
+## W2 mechanics: conveyor speed-up (set by LevelGen conveyor areas) and
+## bounce-pad launches. Additive only -- the MVP physics constants above are
+## untouched; jump range stays 4.64 m at speed_mult 1.0.
+var speed_mult := 1.0
 var _coyote := 0.0
 var _buffer := 0.0
 var _dead := false
@@ -151,7 +155,7 @@ func _physics_process(delta: float) -> void:
 		_squash = -0.25
 		jumped.emit()
 	# Auto-run forward, analog strafe from joystick/keys/autopilot
-	velocity.z = 0.0 if _ap_brake else -SPEED
+	velocity.z = 0.0 if _ap_brake else -SPEED * speed_mult
 	var dir := clampf(input_dir.x, -1.0, 1.0)
 	if Input.is_action_pressed("move_left"):
 		dir -= 1.0
@@ -225,7 +229,12 @@ func _autopilot_think() -> void:
 		var mx: float = on_mover["body"].global_position.x
 		var tx := clampf(0.0, mx - 1.1, mx + 1.1)
 		_ap_dir = clampf(tx - position.x, -1.0, 1.0)
-		if absf(mx) < 0.3 and absf(position.x) < 0.4:
+		# Jump off once the platform is near the center lane. The rider lags the
+		# platform (carried sideways while strafing to centre), so the x gate is
+		# 0.75 not 0.4: landing x = jump x (no air control) and 0.75 is still
+		# safely on a 2.0 m beam (capsule centre inside [-1, 1]). The old tight
+		# gate deadlocked when the lag kept |pos.x| ~0.6 at the moment |mx|<0.3.
+		if absf(mx) < 0.4 and absf(position.x) < 0.75:
 			_buffer = JUMP_BUFFER
 		return
 	var next_mover = level.mover_ahead(position)
@@ -284,8 +293,30 @@ func respawn() -> void:
 	var cp: Vector3 = _last_checkpoint
 	position = cp
 	velocity = Vector3.ZERO
+	speed_mult = 1.0
 	fell.emit()
 	hud.add_fall()
+
+
+## Conveyor speed-up (W2 mechanic). LevelGen conveyor areas call this on
+## body enter/exit. Autopilot jumps reactively at gap edges, so the longer
+## jump range at 1.35x only makes gaps easier, never impossible.
+func set_speed_mult(mult: float) -> void:
+	speed_mult = mult
+
+
+## Bounce-pad launch (W2 mechanic). Flush Area3D pads call this; the pad has
+## no collision, it just overrides vertical velocity. Airtime 2*13/22 = 1.18 s
+## -> 7.1 m forward at SPEED 6, clearing any static gap <= 4.0 m placed right
+## after the pad (pad sits 1.5 m before the strip edge by construction).
+func bounce(power: float) -> void:
+	if _dead or not started:
+		return
+	velocity.y = power
+	_coyote = 0.0
+	_buffer = 0.0
+	_squash = -0.25
+	jumped.emit()
 
 
 func die() -> void:

@@ -1,9 +1,12 @@
 extends Node
-## SFX pool + looping chiptune BGM. All streams procedural (res://audio/*.wav).
+## SFX pool only. BGM is handled by the Music autoload (seven procedural
+## tracks, no asset files). The old res://audio/bgm.wav single-loop was removed
+## in the W2 music rework -- that file no longer exists, so this script must
+## never reference it.
 
 var _players := {}
-var _bgm: AudioStreamPlayer
 var _enabled := true
+var _music: Node = null
 
 
 func _ready() -> void:
@@ -14,11 +17,9 @@ func _ready() -> void:
 		p.volume_db = -15.0  # user 2026-11-20: too loud; -10dB ~= half loudness
 		add_child(p)
 		_players[key] = p
-	_bgm = AudioStreamPlayer.new()
-	_bgm.stream = load("res://audio/bgm.wav")
-	_bgm.volume_db = -23.0
-	_bgm.finished.connect(_on_bgm_finished)
-	add_child(_bgm)
+	# The Music autoload owns BGM now; resolve it lazily so a missing autoload
+	# degrades to silent SFX instead of a hard error.
+	_music = get_node_or_null("/root/Music")
 
 
 func play(key: String) -> void:
@@ -27,18 +28,6 @@ func play(key: String) -> void:
 	var p: AudioStreamPlayer = _players.get(key)
 	if p:
 		p.play()
-
-
-func start_bgm() -> void:
-	if _enabled and not _bgm.playing:
-		_bgm.play()
-
-
-func stop_bgm() -> void:
-	if _bgm:
-		_bgm.stop()
-
-
-func _on_bgm_finished() -> void:
-	if _enabled:
-		_bgm.play()
+		# Duck the procedural BGM under SFX so jumps / coins / falls stay audible.
+		if _music != null and _music.has_method("duck"):
+			_music.duck()

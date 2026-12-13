@@ -38,14 +38,16 @@ godot --headless --path .
 godot --headless --path . --export-debug "Android" build/godot-parkour.apk
 ```
 
-**No external assets.** Voxel terrain is procedural (ArrayMesh), all SFX/BGM are
-synthesized by `tools/gen_audio.py`, the icon by `tools/gen_icon.py`.
+**No external assets.** Voxel terrain is procedural (ArrayMesh), SFX are
+synthesized by `tools/gen_audio.py`, BGM is synthesised at runtime by the
+`Music` autoload (`Music.gd`, one procedural track per level mood), the icon
+by `tools/gen_icon.py`.
 
 ## Repo layout
 
 - `*.gd` / `Main.tscn` — game code: level gen, player controller (coyote time +
   jump buffer), camera rig, HUD, floating joystick
-- `audio/` — generated wav SFX + chiptune BGM
+- `audio/` — generated wav SFX (BGM is procedural via the `Music` autoload)
 - `tools/` — headless regression scenes + adb tap-driver (`w7_play.py`; set
   `PARKOUR_ADB_SERIAL` env to your device)
 - `docs/` — development checkpoints W1→W7 (the agent's dev log)
@@ -66,7 +68,8 @@ Every wave was verified on real hardware before moving on. Full log in `docs/`.
 - **Code**: 100% original, written by cykbot9 wave-by-wave (W1→W7 dev log in
   `docs/`). No upstream game template.
 - **Assets**: zero external assets — voxel terrain is procedural ArrayMesh,
-  SFX/BGM synthesized by `tools/gen_audio.py`, icon by `tools/gen_icon.py`.
+  SFX synthesized by `tools/gen_audio.py`, BGM synthesised at runtime by
+  `Music.gd` (AudioStreamGenerator), icon by `tools/gen_icon.py`.
 - **Inspiration**: Minecraft's voxel look + auto-runner / parkour genre
   conventions (auto-run, strafe, jump gaps, checkpoints, star ratings).
 - **Engine**: Godot 4.7.2 (MIT license).

@@ -1,7 +1,11 @@
-"""Procedural chiptune SFX + BGM generator for Godot Parkour.
+"""Procedural chiptune SFX generator for Godot Parkour.
 
 Stdlib only (wave/struct/math). Writes 22050 Hz mono 16-bit WAVs into
 res://audio/. Run: python tools/gen_audio.py
+
+Note: BGM is no longer generated here. Music is synthesised at runtime by
+the Music autoload (res://Music.gd, AudioStreamGenerator), one track per
+level mood; the old bgm.wav loop was removed with the W2 music rework.
 """
 import math
 import os
@@ -43,11 +47,6 @@ def square(phase, duty=0.5):
 
 def saw(phase):
     return 2.0 * (phase % 1.0) - 1.0
-
-
-def triangle(phase):
-    p = phase % 1.0
-    return 4.0 * p - 1.0 if p < 0.5 else 3.0 - 4.0 * p
 
 
 def midi(m):
@@ -115,63 +114,10 @@ def sfx_finish():
     return out
 
 
-def bgm():
-    bpm = 160.0
-    beat = 60.0 / bpm
-    eighth = beat / 2.0
-    bars = [
-        (48, [76, 79, 84, 79, 76, 79, 84, 79]),   # C
-        (45, [69, 72, 76, 72, 69, 72, 76, 72]),   # Am
-        (41, [65, 69, 72, 69, 65, 69, 72, 69]),   # F
-        (43, [67, 71, 74, 71, 67, 71, 74, 71]),   # G
-    ]
-    total = int(len(bars) * 4 * beat * SR)
-    lead = [0.0] * total
-    bass = [0.0] * total
-    hat = [0.0] * total
-    import random
-    rng = random.Random(3)
-    for bi, (root, mel) in enumerate(bars):
-        bar_start = bi * 4 * beat
-        # lead: eighth notes
-        for ei, m in enumerate(mel):
-            start = int((bar_start + ei * eighth) * SR)
-            n = int(eighth * SR)
-            f = midi(m)
-            ph = 0.0
-            for i in range(n):
-                ph += f / SR
-                idx = start + i
-                if idx < total:
-                    lead[idx] += square(ph, 0.5) * env(i, n, attack=0.004) * 0.32
-        # bass: quarter notes triangle
-        for b in range(4):
-            start = int((bar_start + b * beat) * SR)
-            n = int(beat * SR)
-            f = midi(root)
-            ph = 0.0
-            for i in range(n):
-                ph += f / SR
-                idx = start + i
-                if idx < total:
-                    bass[idx] += triangle(ph) * env(i, n, attack=0.006) * 0.3
-        # hat: off-beat noise
-        for ei in range(8):
-            if ei % 2 == 1:
-                start = int((bar_start + ei * eighth) * SR)
-                n = int(0.03 * SR)
-                for i in range(n):
-                    idx = start + i
-                    if idx < total:
-                        hat[idx] += rng.uniform(-1, 1) * env(i, n, attack=0.001) * 0.1
-    return [lead[i] + bass[i] + hat[i] for i in range(total)]
-
-
 if __name__ == "__main__":
     write_wav("jump.wav", sfx_jump())
     write_wav("land.wav", sfx_land())
     write_wav("coin.wav", sfx_coin())
     write_wav("fall.wav", sfx_fall())
     write_wav("finish.wav", sfx_finish())
-    write_wav("bgm.wav", bgm())
     print("ALL AUDIO DONE")
