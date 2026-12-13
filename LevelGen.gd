@@ -795,7 +795,7 @@ func _spawn_bg(style: String, rng: RandomNumberGenerator, stone: Color, z: float
 					# ~12u under the running surface. Visual only (_prop_box adds no
 					# collision) so it never affects the autopilot or jump geometry.
 					_prop_box(0.0, TOP_Y - 12.0, jz, Vector3(72.0, 1.5, 30.0),
-							Color(0.82, 0.26, 0.04), 0.6, Color(0.8, 0.2, 0.02), true, false)
+							Color(0.82, 0.26, 0.04), 0.6, Color(0.8, 0.2, 0.02), true, true)
 					_prop_box(sx * 1.3, TOP_Y + 4.0, jz - 8.0, Vector3(10.0, 9.0, 10.0),
 							Color(0.30, 0.28, 0.27), 1.0, Color(0, 0, 0), false, true)
 					_prop_box(sx * 1.3, TOP_Y + 8.5, jz - 8.0, Vector3(3.0, 1.0, 3.0),
