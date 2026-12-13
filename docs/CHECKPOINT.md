@@ -78,3 +78,29 @@
 ## R2 評審修復（2026-12-13，commit c7b4d83）
 - code_2 非阻塞：show_finish() 補 force_release（orbit+joystick），與 toggle_pause
   對稱。test_reviewfix 8/8 GREEN。CameraRig 滑動環視無回歸（code_2 R2 確認）。
+
+## W2 關卡擴充 ×5 + 場景 + 音樂（2026-12-13，commits 0000f73 + a89d2bc + 3ad48e2）
+
+- **關卡 3 → 15（×5）**：GRASSLAND/CANYON/FROST（保留）+ DESERT/ICY_CLIFFS/
+  LAVA_FIELDS/SKY_BRIDGE/MUSHROOM_GROVE/CRYSTAL_CAVERN/MOUNTAIN_PASS/
+  BAMBOO_FOREST/RUINED_CASTLE/AURORA_FIELDS/MIRROR_LAKE/VOLCANO。每關獨立幾何、
+  主題、mover_amp/period、gap 陣列、par。
+- **4 新機制（實質玩法）**：窄平衡木（2m lane + 1.8m notches，強制置中+跳躍時機）、
+  輸送帶（0.8×/1.35× 速度區，改變跳躍時機）、碎裂地砖（tile-hopping，fall-respawn
+  重置，無死亡迴圈）、彈跳板（越過 gap，4.64m 邊跳 fallback）。機制漸進引入、
+  後期關卡組合。風險/報酬硬幣群。
+- **場景豐富**：12 組主題裝飾 prop（落地 island slab，位於 [-4,4] 跑道外）、
+  12 種地平線背景、每關 fog/ambient/sky/sun。VOLCANO 下方熔岩海（emissive slab，
+  視覺-only 無碰撞）。Mobile-cheap：共用 _mat() 快取（材質 -95%）、背景
+  cast_shadow OFF、low-poly。
+- **音樂**：Music.gd autoload，7 首程序化曲目（AudioStreamGenerator）依 mood 對應
+  15 關；SFX duck；移除舊單曲 bgm.wav loop。修 desert_groove drum-rest bug
+  （-1 & flag == flag → `if d > 0:` guard）、pattern_len maxi()、BAMBOO_FOREST mapping。
+- **修復**：crumble 死亡迴圈（3.4m gap 等距地磚 → 實心入口 pad + fall-respawn 重置）；
+  conveyor body_exited 速度重置；bounce is_on_floor() gate。
+- **驗證**：headless boot 0 errors；autopilot 全 15 關 ALL_LEVELS_DONE、15 FINAL、
+  全 falls=0；test_reviewfix 8/8、test_diversity 16/16。CameraRig 滑動環視 + 觸控
+  語義未動。BUILD_VERIFIED（Godot 4.7.2 headless）。
+- **評審**：6 批判者 5 PASS + 1 FAIL（visual：VOLCANO 熔岩海宣稱 vaporware）→
+  修复（a89d2bc 加幾何 + 3ad48e2 no_shadow 一致）→ visual 重審 PASS → **6/6 PASS**。
+- 🔴 未 push。W2 完工。
