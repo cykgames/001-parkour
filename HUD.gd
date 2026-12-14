@@ -220,18 +220,21 @@ func _build_ui() -> void:
 	_cam_button.button_down.connect(func() -> void: cam_face.modulate = Color(0.55, 0.85, 1.7))
 	_cam_button.button_up.connect(func() -> void: cam_face.modulate = Color.WHITE)
 
-	# Anchored joystick (bottom-left zone): swipe anywhere in the zone to
-	# strafe; the disc stays near home and only leans a little when the thumb
-	# goes wide. Full Vector2 output; Player consumes .x now, .y is reserved
-	# for a future forward/back axis. Added before the center buttons so
-	# START/RESTART stay on top where rects overlap on short viewports.
+	# Anchored joystick (bottom-left quadrant): swipe anywhere in the quadrant
+	# to strafe; the disc stays near home and only leans a little when the
+	# thumb goes wide. Full Vector2 output; Player consumes .x now, .y is
+	# reserved for a future forward/back axis. Added before the center buttons
+	# so START/RESTART stay on top where rects overlap on short viewports.
 	_joy = Joystick.new()
+	# Quadrant rect (user request 2026-12-14): the stick owns the bottom-left
+	# 1/4 of the screen at any resolution; everything else can orbit.
 	_joy.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_joy.anchor_right = 0.5
+	_joy.anchor_bottom = 1.0
 	_joy.offset_left = 0.0
-	_joy.offset_right = 600.0
-	_joy.offset_top = -480.0
+	_joy.offset_right = 0.0
+	_joy.offset_top = 0.0
 	_joy.offset_bottom = 0.0
-	_joy.home_center = Vector2(190, 250)
 	_joy.activated.connect(_on_stick_pressed)
 	add_child(_joy)
 
@@ -374,10 +377,11 @@ func _process(delta: float) -> void:
 ## (the disc stays anchored near home while steering follows the finger), which
 ## _gui_input could not guarantee once the thumb left the zone. The jump key is
 ## a real JumpButton handled by the GUI, so it never reaches here.
-## Right-half presses that miss the joystick start a camera orbit drag
-## (CameraRig.orbit_*); the first finger on the right half owns it, and the
-## joystick zone is excluded because the stick grabs first (user request
-## 2026-12-12). emulate_touch_from_mouse makes this work on desktop too.
+## Presses outside the joystick quadrant start a camera orbit drag
+## (CameraRig.orbit_*); the first finger outside the quadrant owns it, and the
+## quadrant is excluded because the stick grabs first (user request
+## 2026-12-12, quadrant revision 2026-12-14). emulate_touch_from_mouse makes
+## this work on desktop too.
 func _unhandled_input(event: InputEvent) -> void:
 	if paused or finished:
 		return
@@ -389,7 +393,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_joy.press_at(lp, touch.index)
 			else:
 				var cam := _cam_rig()
-				if cam != null and cam.orbit_can_start(touch.position, get_viewport().get_visible_rect().size.x):
+				var vps := get_viewport().get_visible_rect().size
+				if cam != null and cam.orbit_can_start(touch.position, vps.x, vps.y):
 					cam.orbit_press(touch.index)
 		elif touch.index == _joy.touch_index():
 			_joy.release_touch()
