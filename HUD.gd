@@ -36,6 +36,10 @@ const CAM_MODE_NAMES := ["TOP", "6H", "5H", "7H"]
 var _pause_panel: ColorRect
 var _flash: ColorRect
 var _joy: Joystick
+## W2 visual: radial vignette (edge darkening, GradientTexture2D) + a thin
+## course-progress bar under the top HUD. Both mouse-IGNORE (never eat input).
+var _vignette: TextureRect
+var _progress: ProgressBar
 
 @onready var player: CharacterBody3D = get_parent().get_node("Player")
 
@@ -117,6 +121,27 @@ func _build_ui() -> void:
 	# CanvasLayer is not a CanvasItem: query the viewport rect directly.
 	var vp_size := get_viewport().get_visible_rect().size
 	var portrait := vp_size.y > vp_size.x
+	# W2 visual: radial vignette -- transparent centre, darkened edges. Added
+	# FIRST so it sits under every other HUD element (labels/buttons stay crisp).
+	# GradientTexture2D FILL_RADIAL: offset 0 = centre (fill_from), 1 = rim.
+	var vgrad := Gradient.new()
+	vgrad.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
+	vgrad.colors = PackedColorArray([
+		Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.42)])
+	var vtex := GradientTexture2D.new()
+	vtex.gradient = vgrad
+	vtex.fill = GradientTexture2D.FILL_RADIAL
+	vtex.fill_from = Vector2(0.5, 0.5)
+	vtex.fill_to = Vector2(0.5, 0.0)
+	vtex.width = 256
+	vtex.height = 256
+	_vignette = TextureRect.new()
+	_vignette.texture = vtex
+	_vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_vignette.stretch_mode = TextureRect.STRETCH_SCALE
+	_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_vignette)
 	# Top bar background + labels
 	var topbg := ColorRect.new()
 	topbg.color = Color(0, 0, 0, 0.35)
@@ -141,6 +166,26 @@ func _build_ui() -> void:
 	bar.add_child(_time_label)
 	bar.add_child(_coin_label)
 	bar.add_child(_fall_label)
+	# W2 visual: thin course-progress bar directly under the top bar (full
+	# width, 6 px). Shows how far the runner is from start -> goal. Mouse-IGNORE.
+	_progress = ProgressBar.new()
+	_progress.min_value = 0.0
+	_progress.max_value = 100.0
+	_progress.value = 0.0
+	_progress.show_percentage = false
+	_progress.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_progress.offset_left = 0.0
+	_progress.offset_right = 0.0
+	_progress.offset_top = 64.0
+	_progress.offset_bottom = 70.0
+	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pbg := StyleBoxFlat.new()
+	pbg.bg_color = Color(0, 0, 0, 0.45)
+	_progress.add_theme_stylebox_override("background", pbg)
+	var pfg := StyleBoxFlat.new()
+	pfg.bg_color = Color(0.45, 0.85, 1.0, 0.95)
+	_progress.add_theme_stylebox_override("fill", pfg)
+	add_child(_progress)
 	# Pause: the visible chip stays bar-sized, but the real touch target is
 	# an invisible 166x166 button in the top-right corner (>=120 device px
 	# at the 0.84375 portrait scale). The chip is a child panel, so a tap
@@ -368,6 +413,14 @@ func _process(delta: float) -> void:
 	if running:
 		time += delta
 		_time_label.text = "TIME %05.1f" % time
+	# W2 visual: course progress = how far the runner has covered start -> goal.
+	if _progress != null and player != null:
+		var lvl: Node3D = player.level
+		if lvl != null:
+			var z0: float = lvl.spawn_point.z
+			var span: float = z0 - lvl.goal_z
+			if span > 0.001:
+				_progress.value = clampf((z0 - player.position.z) / span, 0.0, 1.0) * 100.0
 	_tick += 1
 	if DisplayServer.get_name() == "headless" and _tick % 600 == 0:
 		print("HUDREPORT level=", Game.level_index, " time=", snappedf(time, 0.1), " falls=", falls, " coins=", coins, " pos=", player.position)

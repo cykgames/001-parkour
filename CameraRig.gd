@@ -45,6 +45,12 @@ const ORBIT_PITCH_MAX := 80.0    # final pitch ceiling: never flip over the top
 var orbit_yaw := 0.0             # manual yaw offset (deg), persists after release
 var orbit_pitch := 0.0           # manual pitch offset (deg), persists after release
 var _orbit_touch := -1           # touch index driving the orbit; -1 = none
+## W2 perf: cached ray-query + exclude array for _occlude() so the per-frame
+## chase-cam occlusion ray does not allocate a PhysicsRayQueryParameters3D and
+## a RID array every frame. from/to/exclude are mutated in place.
+var _occlude_q := PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.ZERO)
+var _occlude_exclude: Array[RID] = []
+var _occlude_exclude_set := false
 
 
 func orbit_touch_index() -> int:
@@ -125,10 +131,14 @@ func _occlude(desired: Vector3, tp: Vector3) -> Vector3:
 	if view_mode == 0:
 		return desired
 	var sp := get_world_3d().direct_space_state
-	var q := PhysicsRayQueryParameters3D.create(tp + _view_look(), desired)
+	_occlude_q.from = tp + _view_look()
+	_occlude_q.to = desired
 	if target is CollisionObject3D:
-		q.exclude = [target.get_rid()]
-	var hit := sp.intersect_ray(q)
+		if not _occlude_exclude_set:
+			_occlude_exclude.append(target.get_rid())
+			_occlude_exclude_set = true
+		_occlude_q.exclude = _occlude_exclude
+	var hit := sp.intersect_ray(_occlude_q)
 	if hit.is_empty():
 		return desired
 	return hit.position + hit.normal * 0.25

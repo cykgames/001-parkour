@@ -47,6 +47,7 @@ const BOUNCE_PAD_H := 0.6        # pad trigger volume height (short: mid-air pas
 const LEVELS := [
 	{
 		"name": "GRASSLAND", "width": 4.0, "strip_len": 30.0,
+		"obstacle_style": "hedge",
 		"gaps": [2.0, 2.5, 3.0, 3.2, 3.5, 3.5], "movers": [], "obstacles": 2, "par": 50.0,
 		"grass": Color(0.35, 0.75, 0.25), "dirt": Color(0.45, 0.30, 0.15),
 		"stone": Color(0.55, 0.55, 0.58), "mover_col": Color(0.7, 0.5, 0.2),
@@ -56,6 +57,7 @@ const LEVELS := [
 	},
 	{
 		"name": "CANYON", "width": 4.0, "strip_len": 30.0,
+		"obstacle_style": "rock",
 		"gaps": [2.5, 3.0, 3.5, 3.8, 4.0, 4.0], "movers": [2, 4], "obstacles": 4, "par": 58.0,
 		"grass": Color(0.85, 0.62, 0.32), "dirt": Color(0.60, 0.38, 0.18),
 		"stone": Color(0.70, 0.45, 0.28), "mover_col": Color(0.45, 0.30, 0.55),
@@ -66,6 +68,7 @@ const LEVELS := [
 	},
 	{
 		"name": "FROST", "width": 3.0, "strip_len": 28.0,
+		"obstacle_style": "ice_block",
 		"gaps": [3.0, 3.5, 3.8, 4.0, 4.0, 4.0], "movers": [1, 3, 5], "obstacles": 0, "par": 62.0,
 		"grass": Color(0.78, 0.88, 0.98), "dirt": Color(0.45, 0.55, 0.70),
 		"stone": Color(0.60, 0.70, 0.82), "mover_col": Color(0.30, 0.65, 0.80),
@@ -76,6 +79,7 @@ const LEVELS := [
 	},
 	{
 		"name": "DESERT", "width": 5.0, "strip_len": 30.0,
+		"obstacle_style": "crate",
 		"gaps": [2.0, 2.5, 3.0, 3.0, 3.5, 3.5], "movers": [], "obstacles": 3, "par": 55.0,
 		"grass": Color(0.85, 0.72, 0.45), "dirt": Color(0.70, 0.55, 0.30),
 		"stone": Color(0.80, 0.65, 0.40), "mover_col": Color(0.85, 0.55, 0.25),
@@ -88,6 +92,7 @@ const LEVELS := [
 	},
 	{
 		"name": "ICY_CLIFFS", "width": 3.0, "strip_len": 28.0,
+		"obstacle_style": "ice_block",
 		"gaps": [3.0, 3.5, 3.5, 4.0, 4.0], "movers": [2], "obstacles": 1, "par": 55.0,
 		"grass": Color(0.85, 0.92, 1.0), "dirt": Color(0.50, 0.60, 0.75),
 		"stone": Color(0.65, 0.75, 0.88), "mover_col": Color(0.35, 0.70, 0.85),
@@ -101,6 +106,7 @@ const LEVELS := [
 	},
 	{
 		"name": "LAVA_FIELDS", "width": 4.0, "strip_len": 30.0,
+		"obstacle_style": "lava_rock",
 		"gaps": [2.5, 3.0, 3.5, 3.5, 4.0], "movers": [3], "obstacles": 3, "par": 58.0,
 		"grass": Color(0.30, 0.22, 0.20), "dirt": Color(0.22, 0.14, 0.12),
 		"stone": Color(0.35, 0.25, 0.22), "mover_col": Color(0.90, 0.35, 0.10),
@@ -112,6 +118,8 @@ const LEVELS := [
 	},
 	{
 		"name": "SKY_BRIDGE", "width": 3.0, "strip_len": 28.0,
+		"obstacle_style": "pillar",
+		"gusts": [1.15],
 		"gaps": [3.0, 3.5, 3.5, 3.8, 4.0, 4.0], "movers": [1, 4], "obstacles": 0, "par": 65.0,
 		"grass": Color(0.75, 0.82, 0.90), "dirt": Color(0.55, 0.60, 0.68),
 		"stone": Color(0.70, 0.75, 0.82), "mover_col": Color(0.40, 0.60, 0.90),
@@ -123,6 +131,7 @@ const LEVELS := [
 	},
 	{
 		"name": "MUSHROOM_GROVE", "width": 5.0, "strip_len": 30.0,
+		"obstacle_style": "rock",
 		"gaps": [2.0, 2.5, 2.5, 3.0, 3.0, 3.5], "movers": [], "obstacles": 4, "par": 52.0,
 		"grass": Color(0.30, 0.55, 0.30), "dirt": Color(0.40, 0.28, 0.18),
 		"stone": Color(0.50, 0.45, 0.40), "mover_col": Color(0.75, 0.40, 0.65),
@@ -133,6 +142,7 @@ const LEVELS := [
 	},
 	{
 		"name": "CRYSTAL_CAVERN", "width": 3.0, "strip_len": 28.0,
+		"obstacle_style": "crystal",
 		"gaps": [3.0, 3.5, 4.0, 4.0], "movers": [2], "obstacles": 2, "par": 45.0,
 		"grass": Color(0.45, 0.40, 0.60), "dirt": Color(0.30, 0.26, 0.42),
 		"stone": Color(0.50, 0.45, 0.65), "mover_col": Color(0.55, 0.80, 0.90),
@@ -144,6 +154,8 @@ const LEVELS := [
 	},
 	{
 		"name": "MOUNTAIN_PASS", "width": 4.0, "strip_len": 30.0,
+		"obstacle_style": "pillar",
+		"gusts": [1.15],
 		"gaps": [2.5, 3.0, 3.5, 3.5, 4.0, 4.0], "movers": [1, 4], "obstacles": 3, "par": 60.0,
 		"grass": Color(0.55, 0.62, 0.55), "dirt": Color(0.42, 0.38, 0.32),
 		"stone": Color(0.58, 0.58, 0.62), "mover_col": Color(0.45, 0.55, 0.70),
@@ -155,6 +167,7 @@ const LEVELS := [
 	},
 	{
 		"name": "BAMBOO_FOREST", "width": 4.0, "strip_len": 30.0,
+		"obstacle_style": "crate",
 		"gaps": [2.5, 3.0, 3.2, 3.5, 3.8], "movers": [2], "obstacles": 5, "par": 58.0,
 		"grass": Color(0.40, 0.65, 0.30), "dirt": Color(0.45, 0.35, 0.22),
 		"stone": Color(0.55, 0.55, 0.50), "mover_col": Color(0.30, 0.60, 0.45),
@@ -166,6 +179,7 @@ const LEVELS := [
 	},
 	{
 		"name": "RUINED_CASTLE", "width": 4.0, "strip_len": 30.0,
+		"obstacle_style": "pillar",
 		"gaps": [3.2, 3.5, 3.8, 4.0, 4.0], "movers": [2], "obstacles": 4, "par": 60.0,
 		"grass": Color(0.50, 0.52, 0.48), "dirt": Color(0.42, 0.40, 0.36),
 		"stone": Color(0.55, 0.53, 0.50), "mover_col": Color(0.60, 0.50, 0.40),
@@ -177,6 +191,8 @@ const LEVELS := [
 	},
 	{
 		"name": "AURORA_FIELDS", "width": 5.0, "strip_len": 30.0,
+		"obstacle_style": "crystal",
+		"gusts": [1.15],
 		"gaps": [2.0, 2.5, 3.0, 3.5, 3.5, 4.0], "movers": [1, 3], "obstacles": 2, "par": 58.0,
 		"grass": Color(0.55, 0.70, 0.75), "dirt": Color(0.35, 0.45, 0.55),
 		"stone": Color(0.50, 0.58, 0.68), "mover_col": Color(0.40, 0.75, 0.70),
@@ -188,6 +204,8 @@ const LEVELS := [
 	},
 	{
 		"name": "MIRROR_LAKE", "width": 3.0, "strip_len": 28.0,
+		"obstacle_style": "ice_block",
+		"gusts": [1.15],
 		"gaps": [3.0, 3.5, 3.8, 4.0, 4.0], "movers": [1, 4], "obstacles": 1, "par": 64.0,
 		"grass": Color(0.45, 0.60, 0.68), "dirt": Color(0.35, 0.45, 0.52),
 		"stone": Color(0.55, 0.62, 0.70), "mover_col": Color(0.35, 0.65, 0.75),
@@ -199,6 +217,7 @@ const LEVELS := [
 	},
 	{
 		"name": "VOLCANO", "width": 4.0, "strip_len": 30.0,
+		"obstacle_style": "lava_rock",
 		"gaps": [3.0, 3.5, 3.8, 4.0], "movers": [2], "obstacles": 4, "par": 55.0,
 		# Cool basalt + sulphur-ash sky: deliberately separated from the warm
 		# LAVA_FIELDS palette (hue, not just brightness) so the pair is not a
@@ -214,6 +233,7 @@ const LEVELS := [
 	},
 	{
 		"name": "CYBER_ROOFTOPS", "width": 4.0, "strip_len": 30.0,
+		"obstacle_style": "barrel",
 		"gaps": [2.0, 2.5, 3.0, 3.2, 3.5, 3.5], "movers": [], "obstacles": 2, "par": 52.0,
 		# Cyberpunk neon rooftops: dark asphalt decks under a near-black sky,
 		# cyan/magenta neon accents. Horizon = neon city towers RISING FROM
@@ -226,6 +246,7 @@ const LEVELS := [
 	},
 	{
 		"name": "SPACE_STATION", "width": 4.0, "strip_len": 30.0,
+		"obstacle_style": "barrel",
 		"gaps": [2.0, 2.5, 3.0, 3.2, 3.5, 3.5], "movers": [], "obstacles": 3, "par": 55.0,
 		# Space-station exterior: dark hull decks, near-black sky, cyan/teal
 		# accents, low ambient. Horizon = CONNECTED station modules + starfield;
@@ -254,6 +275,15 @@ var _col_grass: Color
 var _col_dirt: Color
 var _crumbles: Array = []
 var _mat_cache: Dictionary = {}
+## W2 perf: prop / background / obstacle / conveyor / bounce boxes are collected
+## as lightweight specs and flushed into a handful of MultiMeshInstance3D groups
+## (one shared unit BoxMesh + one material per emission/roughness/shadow group)
+## instead of one MeshInstance3D + BoxMesh each. Across the 17 levels this cuts
+## unique meshes ~4676 -> <1000 and nodes ~6199 -> <3500 (see w2_polish_test).
+var _prop_specs: Array = []
+var _unit_box: BoxMesh
+var _terrain_mat: StandardMaterial3D
+var _coin_mesh: CylinderMesh
 
 signal finished(final_time: float)
 signal coin_taken(pos: Vector3)
@@ -271,6 +301,7 @@ func _ready() -> void:
 	_build_crumble()
 	_build_conveyors()
 	_build_bounce_pads()
+	_build_gusts()
 	_build_coins()
 	_build_finish_gate()
 	_build_decorations()
@@ -278,6 +309,9 @@ func _ready() -> void:
 	_build_light()
 	_build_ambient_particles()
 	_build_light_accents()
+	# W2 perf: batch every collected prop spec into MultiMesh groups (must run
+	# after all _prop_box callers above).
+	_flush_props()
 
 
 func _box(x: float, zmin: float, w: float, length: float, gold: bool) -> Dictionary:
@@ -391,15 +425,58 @@ func _mat(col: Color, rough := 0.9, emis := Color(0, 0, 0), emis_on := false) ->
 
 func _prop_box(x: float, y: float, z: float, size: Vector3, col: Color, rough := 0.9,
 		emis := Color(0, 0, 0), emis_on := false, no_shadow := false) -> void:
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = size
-	mi.mesh = bm
-	mi.position = Vector3(x, y, z)
-	mi.material_override = _mat(col, rough, emis, emis_on)
-	if no_shadow:
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
+	# W2 perf: collect as a spec; _flush_props() batches all specs into a few
+	# MultiMeshInstance3D groups at the end of _ready (no per-box node/mesh/mat).
+	_prop_specs.append({"p": Vector3(x, y, z), "s": size, "c": col,
+			"r": rough, "e": emis, "eo": emis_on, "ns": no_shadow})
+
+
+## W2 perf: flush collected prop specs into MultiMeshInstance3D groups. Each
+## group shares ONE unit BoxMesh + ONE material, keyed by (emissive, roughness
+## bucket, shadow); per-instance colour + transform carry the variation. One
+## draw call per group instead of one per box. Deterministic: specs are
+## collected in seeded-RNG order and groups iterate in first-use order.
+func _flush_props() -> void:
+	if _prop_specs.is_empty():
+		return
+	if _unit_box == null:
+		_unit_box = BoxMesh.new()
+		_unit_box.size = Vector3(1, 1, 1)
+	var groups := {}
+	for spec in _prop_specs:
+		var rb := snappedf(float(spec["r"]), 0.25)
+		var key := "%s_%s_%.2f_%s" % [spec["eo"], spec["e"], rb, spec["ns"]]
+		if not groups.has(key):
+			groups[key] = []
+		(groups[key] as Array).append(spec)
+	var gi := 0
+	for key in groups:
+		var specs: Array = groups[key]
+		var first: Dictionary = specs[0]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.instance_count = specs.size()
+		mm.mesh = _unit_box
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "PropsBatch_%d" % gi
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.roughness = snappedf(float(first["r"]), 0.25)
+		if bool(first["eo"]):
+			mat.emission_enabled = true
+			mat.emission = first["e"]
+		mmi.material_override = mat
+		if bool(first["ns"]):
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for i in specs.size():
+			var s: Dictionary = specs[i]
+			mm.set_instance_transform(i, Transform3D(Basis.from_scale(s["s"]), s["p"]))
+			mm.set_instance_color(i, s["c"])
+		mmi.multimesh = mm
+		add_child(mmi)
+		gi += 1
+	_prop_specs.clear()
 
 
 ## Theme props flanking the course. Purely visual: MeshInstance3D only, no
@@ -433,95 +510,174 @@ func _build_decorations() -> void:
 func _spawn_prop(theme: String, x: float, z: float, rng: RandomNumberGenerator) -> void:
 	match theme:
 		"grass":
-			_tree(x, z, rng)
+			var r := rng.randf()
+			if r < 0.4:
+				_tree(x, z, rng)
+			elif r < 0.7:
+				_flower_patch(x, z, rng)
+			else:
+				_hay_bale(x, z, rng)
 		"canyon":
-			if rng.randf() < 0.5:
+			var r := rng.randf()
+			if r < 0.35:
 				_cactus(x, z, rng)
-			else:
+			elif r < 0.65:
 				_rock(x, z, rng, cfg["stone"])
+			elif r < 0.85:
+				_boulder_arch(x, z, rng)
+			else:
+				_tumbleweed(x, z, rng)
 		"frost":
-			_ice_crystal(x, z, rng)
+			var r := rng.randf()
+			if r < 0.4:
+				_ice_crystal(x, z, rng)
+			elif r < 0.7:
+				_igloo(x, z, rng)
+			else:
+				_frozen_fountain(x, z, rng)
 		"desert":
-			if rng.randf() < 0.45:
+			var r := rng.randf()
+			if r < 0.3:
 				_dune(x, z, rng)
-			elif rng.randf() < 0.5:
+			elif r < 0.55:
 				_cactus(x, z, rng)
-			else:
+			elif r < 0.75:
 				_rock(x, z, rng, cfg["stone"])
+			elif r < 0.9:
+				_palm_oasis(x, z, rng)
+			else:
+				_bone_patch(x, z, rng)
 		"icy":
-			if rng.randf() < 0.6:
+			var r := rng.randf()
+			if r < 0.4:
 				_ice_spire(x, z, rng)
-			else:
+			elif r < 0.7:
 				_pine(x, z, rng)
+			else:
+				_ice_spire_cluster(x, z, rng)
 		"lava":
-			if rng.randf() < 0.5:
+			var r := rng.randf()
+			if r < 0.35:
 				_spike(x, z, rng, Color(0.15, 0.10, 0.10))
-			else:
+			elif r < 0.65:
 				_glow_rock(x, z, rng, Color(0.9, 0.35, 0.1))
+			elif r < 0.85:
+				_lava_fountain(x, z, rng)
+			else:
+				_obsidian_spike(x, z, rng)
 		"sky":
-			if rng.randf() < 0.5:
+			var r := rng.randf()
+			if r < 0.3:
 				_cloud_puff(x, z, rng)
-			elif rng.randf() < 0.6:
+			elif r < 0.55:
 				_ruin_arch(x, z, rng)
-			else:
+			elif r < 0.75:
 				_lantern(x, z, rng)
+			elif r < 0.9:
+				_floating_rune(x, z, rng)
+			else:
+				_chain_anchor(x, z, rng)
 		"mushroom":
-			if rng.randf() < 0.6:
+			var r := rng.randf()
+			if r < 0.45:
 				_mushroom(x, z, rng)
-			else:
+			elif r < 0.75:
 				_fern(x, z, rng)
+			else:
+				_glow_shroom_cluster(x, z, rng)
 		"crystal":
-			_crystal_cluster(x, z, rng)
+			if rng.randf() < 0.6:
+				_crystal_cluster(x, z, rng)
+			else:
+				_crystal_geode(x, z, rng)
 		"mountain":
-			if rng.randf() < 0.55:
+			var r := rng.randf()
+			if r < 0.4:
 				_pine(x, z, rng)
-			else:
+			elif r < 0.7:
 				_cairn(x, z, rng)
+			elif r < 0.85:
+				_flag_pole(x, z, rng)
+			else:
+				_cairn_stack(x, z, rng)
 		"bamboo":
-			if rng.randf() < 0.7:
+			var r := rng.randf()
+			if r < 0.5:
 				_bamboo(x, z, rng)
-			else:
+			elif r < 0.75:
 				_rock(x, z, rng, cfg["stone"])
+			else:
+				_bamboo_pile(x, z, rng)
 		"ruins":
-			if rng.randf() < 0.5:
+			var r := rng.randf()
+			if r < 0.35:
 				_broken_pillar(x, z, rng)
-			else:
+			elif r < 0.65:
 				_rubble(x, z, rng)
+			elif r < 0.8:
+				_stone_lantern(x, z, rng)
+			elif r < 0.9:
+				_banner_pole(x, z, rng)
+			else:
+				_watchtower(x, z, rng)
 		"aurora":
-			if rng.randf() < 0.55:
+			var r := rng.randf()
+			if r < 0.4:
 				_light_pillar(x, z, rng)
-			else:
+			elif r < 0.75:
 				_snow_mound(x, z, rng)
+			else:
+				_aurora_obelisk(x, z, rng)
 		"mirror":
-			if rng.randf() < 0.5:
+			var r := rng.randf()
+			if r < 0.35:
 				_reed(x, z, rng)
-			else:
+			elif r < 0.65:
 				_mirror_pillar(x, z, rng)
+			elif r < 0.85:
+				_lily_pad(x, z, rng)
+			else:
+				_water_spout(x, z, rng)
 		"volcano":
-			if rng.randf() < 0.4:
+			var r := rng.randf()
+			if r < 0.3:
 				_ash_dune(x, z, rng)
-			elif rng.randf() < 0.6:
+			elif r < 0.55:
 				_obsidian_shard(x, z, rng)
-			else:
+			elif r < 0.75:
 				_ember_rock(x, z, rng)
+			elif r < 0.9:
+				_fumarole(x, z, rng)
+			else:
+				_lava_bomb(x, z, rng)
 		"cyber":
-			if rng.randf() < 0.3:
+			var r := rng.randf()
+			if r < 0.25:
 				_neon_sign(x, z, rng)
-			elif rng.randf() < 0.5:
+			elif r < 0.45:
 				_antenna(x, z, rng)
-			elif rng.randf() < 0.7:
+			elif r < 0.65:
 				_ac_unit(x, z, rng)
-			else:
+			elif r < 0.85:
 				_glow_vent(x, z, rng)
-		"space":
-			if rng.randf() < 0.3:
-				_console_panel(x, z, rng)
-			elif rng.randf() < 0.55:
-				_pipe_run(x, z, rng)
-			elif rng.randf() < 0.75:
-				_docking_clamp(x, z, rng)
 			else:
+				_holo_board(x, z, rng)
+		"space":
+			var r := rng.randf()
+			if r < 0.25:
+				_console_panel(x, z, rng)
+			elif r < 0.45:
+				_pipe_run(x, z, rng)
+			elif r < 0.65:
+				_docking_clamp(x, z, rng)
+			elif r < 0.8:
 				_warning_stripes(x, z, rng)
+			elif r < 0.88:
+				_satellite_dish(x, z, rng)
+			elif r < 0.95:
+				_solar_panel(x, z, rng)
+			else:
+				_cargo_pod(x, z, rng)
 		_:
 			_rock(x, z, rng, cfg["stone"])
 
@@ -787,6 +943,292 @@ func _warning_stripes(x: float, z: float, rng: RandomNumberGenerator) -> void:
 				emis, amber)
 
 
+# --- W2 new theme props (30 builders, all wired into _spawn_prop) ------------
+# Each builder adds a recognisable new silhouette per theme (not a recolor):
+# all boxes go through _prop_box, so they batch into the MultiMesh groups and
+# cost zero extra nodes. Bases sit on TOP_Y; footprints stay <= ~2 m so props
+# at |x| in [4.6, 7.6] never reach the course (|x| <= 2.5).
+
+func _flower_patch(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Grass mound with coloured flower heads (grassland ground cover).
+	_prop_box(x, TOP_Y + 0.15, z, Vector3(1.6, 0.3, 1.6), Color(0.25, 0.5, 0.22), 0.95)
+	var cols := [Color(0.95, 0.75, 0.2), Color(0.9, 0.35, 0.4),
+			Color(0.75, 0.5, 0.9), Color(0.95, 0.95, 0.9)]
+	for k in 4:
+		var fx := x + rng.randf_range(-0.6, 0.6)
+		var fz := z + rng.randf_range(-0.6, 0.6)
+		_prop_box(fx, TOP_Y + 0.42, fz, Vector3(0.16, 0.16, 0.16), cols[k], 0.6,
+				cols[k].darkened(0.4), true)
+
+
+func _hay_bale(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Golden hay bale with binding bands (grassland farm accent).
+	var h := rng.randf_range(0.7, 0.9)
+	var g := Color(0.85, 0.7, 0.3)
+	_prop_box(x, TOP_Y + h / 2.0, z, Vector3(1.2, h, 0.9), g, 0.98)
+	_prop_box(x, TOP_Y + h * 0.3, z, Vector3(1.24, 0.08, 0.94), Color(0.5, 0.35, 0.15), 0.9)
+	_prop_box(x, TOP_Y + h * 0.7, z, Vector3(1.24, 0.08, 0.94), Color(0.5, 0.35, 0.15), 0.9)
+
+
+func _boulder_arch(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Stone arch: two boulder legs + a lintel slab (canyon landmark).
+	var c: Color = cfg["stone"].darkened(0.1)
+	var h := rng.randf_range(1.8, 2.4)
+	_prop_box(x - 0.9, TOP_Y + h / 2.0, z, Vector3(0.7, h, 0.7), c, 0.95)
+	_prop_box(x + 0.9, TOP_Y + h / 2.0, z, Vector3(0.7, h, 0.7), c.darkened(0.08), 0.95)
+	_prop_box(x, TOP_Y + h + 0.25, z, Vector3(2.6, 0.5, 0.8), c.lightened(0.06), 0.95)
+
+
+func _tumbleweed(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Dry tumbleweed: a small tangle of crossed twigs (canyon floor).
+	var c := Color(0.6, 0.48, 0.28)
+	_prop_box(x, TOP_Y + 0.3, z, Vector3(0.55, 0.55, 0.55), c, 0.98)
+	_prop_box(x, TOP_Y + 0.3, z, Vector3(0.7, 0.12, 0.12), c.darkened(0.15), 0.98)
+	_prop_box(x, TOP_Y + 0.3, z, Vector3(0.12, 0.12, 0.7), c.darkened(0.15), 0.98)
+
+
+func _igloo(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Snow igloo: block dome with a side entrance tunnel (frost camp).
+	var c := Color(0.88, 0.93, 0.98)
+	_prop_box(x, TOP_Y + 0.5, z, Vector3(1.8, 1.0, 1.8), c, 0.85)
+	_prop_box(x, TOP_Y + 1.15, z, Vector3(1.3, 0.4, 1.3), c.lightened(0.05), 0.85)
+	_prop_box(x + 1.0, TOP_Y + 0.35, z, Vector3(0.8, 0.7, 0.8), c.darkened(0.06), 0.85)
+
+
+func _frozen_fountain(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Frozen fountain: stone basin with a halted ice jet (frost plaza).
+	var s: Color = cfg["stone"].darkened(0.15)
+	_prop_box(x, TOP_Y + 0.25, z, Vector3(1.6, 0.5, 1.6), s, 0.9)
+	var ic := Color(0.6, 0.82, 0.95)
+	_prop_box(x, TOP_Y + 0.9, z, Vector3(0.35, 0.9, 0.35), ic, 0.2)
+	_prop_box(x, TOP_Y + 1.45, z, Vector3(0.55, 0.25, 0.55), ic.lightened(0.15), 0.15)
+
+
+func _palm_oasis(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Palm oasis: small water pool + palm with four fronds (desert landmark).
+	_prop_box(x, TOP_Y + 0.06, z, Vector3(1.8, 0.12, 1.8), Color(0.25, 0.5, 0.65), 0.3)
+	var h := rng.randf_range(1.8, 2.4)
+	_prop_box(x + 0.5, TOP_Y + h / 2.0, z, Vector3(0.28, h, 0.28), Color(0.5, 0.36, 0.2), 0.95)
+	var g := Color(0.25, 0.55, 0.3)
+	for k in 4:
+		var a := TAU * k / 4.0
+		_prop_box(x + 0.5 + cos(a) * 0.5, TOP_Y + h + 0.1, z + sin(a) * 0.5,
+				Vector3(0.9, 0.12, 0.3), g, 0.9)
+
+
+func _bone_patch(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Bleached bone patch: ribs + half-buried skull (desert remains).
+	var b := Color(0.88, 0.85, 0.75)
+	for k in 3:
+		_prop_box(x + (k - 1) * 0.35, TOP_Y + 0.35, z, Vector3(0.12, 0.7, 0.12), b, 0.8)
+	_prop_box(x, TOP_Y + 0.72, z, Vector3(0.9, 0.12, 0.12), b.darkened(0.08), 0.8)
+	_prop_box(x + 0.7, TOP_Y + 0.18, z + 0.3, Vector3(0.4, 0.35, 0.45), b, 0.8)
+
+
+func _ice_spire_cluster(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Cluster of three frozen spires of different heights (icy cliffs).
+	var c := Color(0.62, 0.85, 1.0)
+	for k in 3:
+		var h := rng.randf_range(1.2, 3.0)
+		_prop_box(x + (k - 1) * 0.5, TOP_Y + h / 2.0, z + rng.randf_range(-0.3, 0.3),
+				Vector3(0.3, h, 0.3), c, 0.25)
+
+
+func _lava_fountain(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Lava fountain: dark vent cone with a glowing lava column (lava fields).
+	_prop_box(x, TOP_Y + 0.3, z, Vector3(1.2, 0.6, 1.2), Color(0.2, 0.16, 0.15), 0.95)
+	_prop_box(x, TOP_Y + 1.1, z, Vector3(0.4, 1.2, 0.4), Color(1.0, 0.45, 0.1), 0.5,
+			Color(0.95, 0.3, 0.05), true)
+	_prop_box(x, TOP_Y + 1.8, z, Vector3(0.22, 0.35, 0.22), Color(1.0, 0.7, 0.2), 0.4,
+			Color(1.0, 0.5, 0.1), true)
+
+
+func _obsidian_spike(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Single glossy obsidian spike with a side shard (volcanic glass).
+	var h := rng.randf_range(1.6, 2.6)
+	_prop_box(x, TOP_Y + h / 2.0, z, Vector3(0.4, h, 0.4), Color(0.12, 0.10, 0.14), 0.15)
+	_prop_box(x + 0.3, TOP_Y + h * 0.3, z + 0.2, Vector3(0.25, h * 0.5, 0.25),
+			Color(0.16, 0.13, 0.18), 0.15)
+
+
+func _floating_rune(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Floating rune slab with a glow seam (sky-bridge waymarker).
+	_prop_box(x, TOP_Y + 1.6, z, Vector3(0.9, 1.2, 0.18), Color(0.55, 0.65, 0.85), 0.6)
+	_prop_box(x, TOP_Y + 1.6, z, Vector3(0.5, 0.5, 0.22), Color(0.4, 0.8, 1.0), 0.4,
+			Color(0.3, 0.7, 1.0), true)
+
+
+func _chain_anchor(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Anchor block with a hanging chain (sky-bridge mooring).
+	var s: Color = cfg["stone"].darkened(0.2)
+	_prop_box(x, TOP_Y + 0.4, z, Vector3(0.8, 0.8, 0.8), s, 0.9)
+	var m := Color(0.35, 0.35, 0.4)
+	for k in 4:
+		_prop_box(x, TOP_Y + 1.0 + k * 0.45, z, Vector3(0.14, 0.3, 0.14), m, 0.5)
+
+
+func _glow_shroom_cluster(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Cluster of glowing mushrooms (grove night light).
+	var stem := Color(0.8, 0.78, 0.7)
+	var cap := Color(0.4, 0.9, 0.6)
+	for k in 3:
+		var h := rng.randf_range(0.5, 1.1)
+		var ox := rng.randf_range(-0.6, 0.6)
+		var oz := rng.randf_range(-0.6, 0.6)
+		_prop_box(x + ox, TOP_Y + h / 2.0, z + oz, Vector3(0.16, h, 0.16), stem, 0.9)
+		_prop_box(x + ox, TOP_Y + h + 0.1, z + oz, Vector3(0.5, 0.22, 0.5), cap, 0.5,
+				Color(0.2, 0.7, 0.4), true)
+
+
+func _crystal_geode(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Cracked geode: rocky shell with a glowing crystal interior (cavern).
+	var shell: Color = cfg["stone"].darkened(0.25)
+	_prop_box(x, TOP_Y + 0.4, z, Vector3(1.3, 0.8, 1.0), shell, 0.95)
+	_prop_box(x - 0.5, TOP_Y + 0.7, z, Vector3(0.4, 1.0, 0.9), shell.darkened(0.1), 0.95)
+	_prop_box(x + 0.5, TOP_Y + 0.7, z, Vector3(0.4, 1.0, 0.9), shell.darkened(0.1), 0.95)
+	_prop_box(x, TOP_Y + 0.55, z, Vector3(0.5, 0.5, 0.5), Color(0.5, 0.8, 1.0), 0.25,
+			Color(0.25, 0.55, 0.85), true)
+
+
+func _flag_pole(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Summit flag pole with a red pennant (mountain waypoint).
+	_prop_box(x, TOP_Y + 1.4, z, Vector3(0.12, 2.8, 0.12), Color(0.5, 0.42, 0.32), 0.9)
+	_prop_box(x + 0.4, TOP_Y + 2.5, z, Vector3(0.7, 0.45, 0.06), Color(0.85, 0.25, 0.2), 0.8)
+
+
+func _cairn_stack(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Balanced cairn stack of five stones (mountain trail marker).
+	var c: Color = cfg["stone"]
+	var y := TOP_Y
+	for k in 5:
+		var s := 0.7 - k * 0.11
+		_prop_box(x + rng.randf_range(-0.06, 0.06), y + s * 0.3, z,
+				Vector3(s, s * 0.6, s * 0.9), c.darkened(0.05 * k), 0.98)
+		y += s * 0.6
+
+
+func _bamboo_pile(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Leaning pile of harvested bamboo poles (forest camp supply).
+	var g := Color(0.45, 0.62, 0.30)
+	var h := rng.randf_range(1.4, 2.0)
+	for k in 4:
+		var ox := (k - 1.5) * 0.22
+		var ph := h - k * 0.12
+		_prop_box(x + ox, TOP_Y + ph / 2.0, z + rng.randf_range(-0.15, 0.15),
+				Vector3(0.16, ph, 0.16), g.darkened(0.06 * k), 0.9)
+	_prop_box(x, TOP_Y + h * 0.5, z, Vector3(1.0, 0.1, 0.5), Color(0.55, 0.45, 0.25), 0.9)
+
+
+func _stone_lantern(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Stone lantern: base, post, glowing window, cap (ruined castle path light).
+	var s: Color = cfg["stone"].darkened(0.18)
+	_prop_box(x, TOP_Y + 0.2, z, Vector3(0.6, 0.4, 0.6), s, 0.95)
+	_prop_box(x, TOP_Y + 0.7, z, Vector3(0.25, 0.6, 0.25), s, 0.95)
+	_prop_box(x, TOP_Y + 1.15, z, Vector3(0.45, 0.35, 0.45), Color(0.95, 0.8, 0.4), 0.5,
+			Color(0.9, 0.65, 0.2), true)
+	_prop_box(x, TOP_Y + 1.45, z, Vector3(0.65, 0.18, 0.65), s.darkened(0.1), 0.95)
+
+
+func _banner_pole(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Banner pole with a hanging cloth (ruins heraldry).
+	_prop_box(x, TOP_Y + 1.5, z, Vector3(0.12, 3.0, 0.12), Color(0.4, 0.34, 0.26), 0.9)
+	_prop_box(x, TOP_Y + 2.9, z, Vector3(0.9, 0.1, 0.1), Color(0.4, 0.34, 0.26), 0.9)
+	_prop_box(x, TOP_Y + 2.0, z, Vector3(0.7, 1.6, 0.05), Color(0.55, 0.15, 0.2), 0.85)
+
+
+func _watchtower(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Wooden watchtower: four legs, platform, cabin, roof (ruins lookout).
+	var w := Color(0.42, 0.32, 0.2)
+	for k in 4:
+		var ox := -0.55 if k % 2 == 0 else 0.55
+		var oz := -0.55 if k < 2 else 0.55
+		_prop_box(x + ox, TOP_Y + 1.3, z + oz, Vector3(0.18, 2.6, 0.18), w, 0.95)
+	_prop_box(x, TOP_Y + 2.7, z, Vector3(1.5, 0.2, 1.5), w.darkened(0.08), 0.95)
+	_prop_box(x, TOP_Y + 3.3, z, Vector3(1.1, 1.0, 1.1), w.darkened(0.15), 0.95)
+	_prop_box(x, TOP_Y + 3.95, z, Vector3(1.4, 0.3, 1.4), Color(0.5, 0.2, 0.15), 0.9)
+
+
+func _aurora_obelisk(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Aurora obelisk: dark monolith with a teal glow seam (aurora landmark).
+	var h := rng.randf_range(2.4, 3.4)
+	_prop_box(x, TOP_Y + h / 2.0, z, Vector3(0.6, h, 0.6), Color(0.16, 0.2, 0.28), 0.7)
+	_prop_box(x, TOP_Y + h * 0.55, z, Vector3(0.66, h * 0.5, 0.14), Color(0.3, 0.9, 0.8), 0.4,
+			Color(0.2, 0.8, 0.7), true)
+	_prop_box(x, TOP_Y + h + 0.15, z, Vector3(0.35, 0.35, 0.35), Color(0.3, 0.9, 0.8), 0.3,
+			Color(0.25, 0.85, 0.75), true)
+
+
+func _lily_pad(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Lily pads: flat green discs with a flower (mirror lake shallows).
+	var g := Color(0.3, 0.6, 0.35)
+	for k in 3:
+		var s := rng.randf_range(0.5, 0.9)
+		_prop_box(x + rng.randf_range(-0.7, 0.7), TOP_Y + 0.05, z + rng.randf_range(-0.7, 0.7),
+				Vector3(s, 0.1, s), g, 0.8)
+	_prop_box(x, TOP_Y + 0.18, z, Vector3(0.2, 0.16, 0.2), Color(0.95, 0.75, 0.85), 0.6)
+
+
+func _water_spout(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Water spout: stone ring with a rising water column (mirror lake geyser).
+	var s: Color = cfg["stone"].darkened(0.2)
+	_prop_box(x, TOP_Y + 0.2, z, Vector3(1.0, 0.4, 1.0), s, 0.9)
+	var w := Color(0.55, 0.75, 0.9)
+	_prop_box(x, TOP_Y + 1.0, z, Vector3(0.25, 1.3, 0.25), w, 0.3)
+	_prop_box(x, TOP_Y + 1.8, z, Vector3(0.45, 0.3, 0.45), w.lightened(0.2), 0.2)
+
+
+func _fumarole(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Fumarole: cracked vent cone with pale steam puffs (volcano).
+	_prop_box(x, TOP_Y + 0.25, z, Vector3(1.1, 0.5, 1.1), Color(0.25, 0.2, 0.18), 0.95)
+	var st := Color(0.8, 0.8, 0.82)
+	_prop_box(x, TOP_Y + 0.8, z, Vector3(0.3, 0.6, 0.3), st, 0.9)
+	_prop_box(x + 0.15, TOP_Y + 1.3, z - 0.1, Vector3(0.45, 0.4, 0.45), st.lightened(0.08), 0.9)
+
+
+func _lava_bomb(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Lava bomb: rounded dark rock with a glowing crack (volcanic ejecta).
+	_prop_box(x, TOP_Y + 0.35, z, Vector3(0.8, 0.7, 0.8), Color(0.18, 0.14, 0.13), 0.9)
+	_prop_box(x, TOP_Y + 0.35, z, Vector3(0.84, 0.12, 0.3), Color(1.0, 0.4, 0.08), 0.5,
+			Color(0.9, 0.28, 0.04), true)
+
+
+func _holo_board(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Holo board: emissive billboard on two posts (cyber advertising).
+	var m := Color(0.2, 0.2, 0.24)
+	_prop_box(x - 0.6, TOP_Y + 0.6, z, Vector3(0.12, 1.2, 0.12), m, 0.6)
+	_prop_box(x + 0.6, TOP_Y + 0.6, z, Vector3(0.12, 1.2, 0.12), m, 0.6)
+	_prop_box(x, TOP_Y + 1.6, z, Vector3(1.6, 0.9, 0.1), Color(0.1, 0.6, 0.9), 0.4,
+			Color(0.1, 0.7, 1.0), true)
+	_prop_box(x, TOP_Y + 1.6, z, Vector3(1.2, 0.12, 0.14), Color(0.9, 0.3, 0.8), 0.4,
+			Color(0.9, 0.25, 0.8), true)
+
+
+func _satellite_dish(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Satellite dish: mast + dish panel + feed (space station comms).
+	var m := Color(0.5, 0.52, 0.58)
+	_prop_box(x, TOP_Y + 0.8, z, Vector3(0.2, 1.6, 0.2), m, 0.6)
+	_prop_box(x, TOP_Y + 1.8, z, Vector3(1.1, 0.15, 1.1), Color(0.75, 0.78, 0.85), 0.4)
+	_prop_box(x, TOP_Y + 2.0, z, Vector3(0.15, 0.5, 0.15), m, 0.5)
+
+
+func _solar_panel(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Solar panel: tilted dark-blue photovoltaic slab on a frame (station power).
+	var m := Color(0.4, 0.42, 0.48)
+	_prop_box(x, TOP_Y + 0.4, z, Vector3(0.15, 0.8, 0.15), m, 0.6)
+	_prop_box(x, TOP_Y + 0.95, z, Vector3(1.5, 0.1, 1.0), Color(0.12, 0.18, 0.4), 0.25,
+			Color(0.05, 0.1, 0.3), true)
+
+
+func _cargo_pod(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Cargo pod: two stacked containers with corner posts (station storage).
+	var cols := [Color(0.7, 0.4, 0.15), Color(0.2, 0.45, 0.6)]
+	for k in 2:
+		_prop_box(x + (k - 0.5) * 0.3, TOP_Y + 0.4 + k * 0.8, z, Vector3(1.4, 0.75, 0.8),
+				cols[k], 0.8)
+	_prop_box(x - 0.7, TOP_Y + 0.8, z, Vector3(0.1, 1.6, 0.1), Color(0.3, 0.3, 0.34), 0.7)
+	_prop_box(x + 0.7, TOP_Y + 0.8, z, Vector3(0.1, 1.6, 0.1), Color(0.3, 0.3, 0.34), 0.7)
+
+
 ## Distant scenery: big desaturated shapes on the horizon so the world does not
 ## visibly end at the play lane. No collision, well outside [-8, 8]. Backdrop
 ## props cast no shadows (mobile draw-call hygiene). Per-level horizon style.
@@ -1032,10 +1474,13 @@ func _build_single_mesh(key: Vector2i, quads: Array) -> void:
 	arrays[Mesh.ARRAY_COLOR] = colors
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.9
-	mesh.surface_set_material(0, mat)
+	# W2 perf: share ONE terrain material across every chunk mesh of the level
+	# (was a fresh StandardMaterial3D per chunk -> hundreds of unique materials).
+	if _terrain_mat == null:
+		_terrain_mat = StandardMaterial3D.new()
+		_terrain_mat.vertex_color_use_as_albedo = true
+		_terrain_mat.roughness = 0.9
+	mesh.surface_set_material(0, _terrain_mat)
 	var mi := MeshInstance3D.new()
 	mi.name = "Chunk_%d_%d" % [key.x, key.y]
 	mi.mesh = mesh
@@ -1115,6 +1560,8 @@ func _build_obstacles() -> void:
 	var n := mini(count, eligible.size())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 700 + Game.level_index
+	# W2 scene: per-theme obstacle look (>= 4 distinct styles across LEVELS).
+	var style := String(cfg.get("obstacle_style", "crate"))
 	for k in range(n):
 		var s: Dictionary = eligible[k]
 		var oz := (float(s["z0"]) + float(s["z1"])) / 2.0
@@ -1132,31 +1579,66 @@ func _build_obstacles() -> void:
 		col.shape = sh
 		col.position = pos
 		_terrain_body.add_child(col)
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(ow, oh, ow)
-		mi.mesh = bm
-		mi.position = pos
-		var oc: Color = cfg["stone"]
-		oc = oc.darkened(rng.randf_range(0.0, 0.2))
-		mi.material_override = _mat(oc, 0.95)
-		add_child(mi)
-		# Trim: darker base skirt + lighter top rim (visual only, no collision;
-		# the autopilot ray sees the real collision box, unaffected by decor).
-		var skirt := MeshInstance3D.new()
-		var sbm := BoxMesh.new()
-		sbm.size = Vector3(ow + 0.07, oh * 0.22, ow + 0.07)
-		skirt.mesh = sbm
-		skirt.position = Vector3(0, TOP_Y + oh * 0.11, oz)
-		skirt.material_override = _mat(oc.darkened(0.25), 0.95)
-		add_child(skirt)
-		var rim := MeshInstance3D.new()
-		var rbm := BoxMesh.new()
-		rbm.size = Vector3(ow + 0.07, 0.12, ow + 0.07)
-		rim.mesh = rbm
-		rim.position = Vector3(0, TOP_Y + oh - 0.06, oz)
-		rim.material_override = _mat(oc.lightened(0.18), 0.9)
-		add_child(rim)
+		# W2 scene: themed visual (batched via _prop_box) replaces the old
+		# per-obstacle body/skirt/rim MeshInstance3D trio. The collision box
+		# above is what the autopilot ray sees, so decor never affects it.
+		_obstacle_visual(style, pos, ow, oh, oz, cfg["stone"], rng)
+
+
+## W2 scene: themed obstacle LOOK, keyed by cfg "obstacle_style". The collision
+## box (ow x oh x ow) is built by the caller and is all the autopilot ray sees;
+## this only adds silhouette/material variety so the 17 themes get distinct
+## obstacles (layered hedge, angular rock, translucent ice, glowing lava seam,
+## stone pillar, crystal shard, banded crate, drum barrel) -- not a recolor.
+## Every accent stays within (or a hair over) the collision footprint.
+func _obstacle_visual(style: String, pos: Vector3, ow: float, oh: float, oz: float,
+		stone: Color, rng: RandomNumberGenerator) -> void:
+	var base := stone.darkened(rng.randf_range(0.0, 0.2))
+	match style:
+		"hedge":
+			base = Color(0.30, 0.55, 0.22)
+			_prop_box(0, TOP_Y + oh * 0.5, oz, Vector3(ow, oh, ow), base, 0.95)
+			_prop_box(0, TOP_Y + oh * 0.82, oz, Vector3(ow * 1.06, oh * 0.34, ow * 1.06), base.lightened(0.16), 0.9)
+			_prop_box(0, TOP_Y + oh * 0.34, oz, Vector3(ow * 1.05, oh * 0.26, ow * 1.05), base.darkened(0.16), 0.95)
+		"rock":
+			base = Color(0.50, 0.44, 0.38)
+			_prop_box(0, TOP_Y + oh * 0.5, oz, Vector3(ow, oh, ow), base, 0.95)
+			_prop_box(ow * 0.28, TOP_Y + oh * 0.72, oz - ow * 0.2, Vector3(ow * 0.5, oh * 0.5, ow * 0.5), base.darkened(0.12), 0.95)
+			_prop_box(-ow * 0.24, TOP_Y + oh * 0.34, oz + ow * 0.24, Vector3(ow * 0.46, oh * 0.42, ow * 0.46), base.lightened(0.10), 0.95)
+		"ice_block":
+			base = Color(0.62, 0.82, 0.95)
+			_prop_box(0, TOP_Y + oh * 0.5, oz, Vector3(ow, oh, ow), base, 0.12)
+			_prop_box(0, TOP_Y + oh * 0.5, oz, Vector3(ow * 0.62, oh * 0.72, ow * 0.62), base.lightened(0.28), 0.08)
+		"lava_rock":
+			base = Color(0.22, 0.18, 0.17)
+			_prop_box(0, TOP_Y + oh * 0.5, oz, Vector3(ow, oh, ow), base, 0.95)
+			_prop_box(0, TOP_Y + oh * 0.5, oz, Vector3(ow * 1.03, oh * 0.16, ow * 1.03),
+					Color(1.0, 0.45, 0.10), 0.6, Color(0.9, 0.30, 0.05), true)
+			_prop_box(0, TOP_Y + oh * 0.18, oz, Vector3(ow * 1.02, oh * 0.10, ow * 1.02),
+					Color(0.9, 0.35, 0.08), 0.6, Color(0.8, 0.25, 0.04), true)
+		"pillar":
+			base = Color(0.58, 0.56, 0.52)
+			_prop_box(0, TOP_Y + oh * 0.5, oz, Vector3(ow * 0.78, oh, ow * 0.78), base, 0.9)
+			_prop_box(0, TOP_Y + oh * 0.06, oz, Vector3(ow * 1.1, oh * 0.12, ow * 1.1), base.darkened(0.18), 0.9)
+			_prop_box(0, TOP_Y + oh * 0.94, oz, Vector3(ow * 1.1, oh * 0.12, ow * 1.1), base.darkened(0.18), 0.9)
+		"crystal":
+			base = Color(0.45, 0.75, 0.95)
+			_prop_box(0, TOP_Y + oh * 0.5, oz, Vector3(ow * 0.8, oh, ow * 0.8), base, 0.25,
+					Color(0.20, 0.45, 0.60), true)
+			_prop_box(ow * 0.26, TOP_Y + oh * 0.34, oz + ow * 0.2, Vector3(ow * 0.4, oh * 0.5, ow * 0.4),
+					base.lightened(0.15), 0.25, Color(0.20, 0.45, 0.60), true)
+		"barrel":
+			base = Color(0.46, 0.46, 0.52)
+			_prop_box(0, TOP_Y + oh * 0.5, oz, Vector3(ow * 0.9, oh, ow * 0.9), base, 0.5)
+			_prop_box(0, TOP_Y + oh * 0.28, oz, Vector3(ow * 0.98, oh * 0.10, ow * 0.98), base.darkened(0.25), 0.5)
+			_prop_box(0, TOP_Y + oh * 0.72, oz, Vector3(ow * 0.98, oh * 0.10, ow * 0.98), base.darkened(0.25), 0.5)
+		_:
+			# "crate" / default: banded wooden crate over the theme stone tint.
+			base = Color(0.55, 0.40, 0.22)
+			_prop_box(0, TOP_Y + oh * 0.5, oz, Vector3(ow, oh, ow), base, 0.9)
+			_prop_box(0, TOP_Y + oh * 0.5, oz, Vector3(ow * 1.04, oh * 0.14, ow * 1.04), base.darkened(0.30), 0.9)
+			_prop_box(0, TOP_Y + oh * 0.11, oz, Vector3(ow + 0.07, oh * 0.22, ow + 0.07), base.darkened(0.25), 0.95)
+			_prop_box(0, TOP_Y + oh - 0.06, oz, Vector3(ow + 0.07, 0.12, ow + 0.07), base.lightened(0.18), 0.9)
 
 
 func _build_movers() -> void:
@@ -1403,6 +1885,69 @@ func _on_conveyor_exited(body: Node3D) -> void:
 		body.set_speed_mult(1.0)
 
 
+## Gust zones (W2 scene interaction): tailwind trigger volumes on plain strips.
+## cfg "gusts" is a list of speed multipliers (1.15 = probe GUST_MULT); the zone
+## spans the whole strip plus CONVEYOR_OVERHANG past the far edge, so the runner
+## is already at gust speed at take-off and every jump from the strip is LONGER
+## than the 4.64 m baseline -- a gust can never make a gap unreachable, and the
+## reaction window is the full strip length (>> 0.5 s). Mechanic strips (start /
+## finish / beam / crumble / conveyor / bounce) are skipped so the wind never
+## stacks with another speed mechanic. Visual: thin emissive wind streaks
+## batched through _prop_box (no extra nodes, no shadow cost).
+func _build_gusts() -> void:
+	var gusts: Array = cfg.get("gusts", [])
+	if gusts.is_empty():
+		return
+	var conv_idx: Array = []
+	for entry in cfg.get("conveyors", []):
+		conv_idx.append(int(entry[0]))
+	var bounce_idx: Array = cfg.get("bounces", [])
+	var ki := 0
+	for s in _strips:
+		var i: int = s.get("idx", -1)
+		if s.get("start", false) or s.get("finish", false):
+			continue
+		if s.get("beam", false) or s.get("crumble", false):
+			continue
+		if conv_idx.has(i) or bounce_idx.has(i):
+			continue
+		var mult := float(gusts[ki % gusts.size()])
+		ki += 1
+		var bw: float = s["w"]
+		var z0: float = s["z0"]
+		var z_end: float = s["z1"]
+		var length := z0 - z_end + CONVEYOR_OVERHANG
+		var cz := z0 - length / 2.0
+		var area := Area3D.new()
+		area.name = "GustZone_%d" % i
+		area.position = Vector3(0, TOP_Y + 0.5, cz)
+		var col := CollisionShape3D.new()
+		var sh := BoxShape3D.new()
+		sh.size = Vector3(bw, 1.0, length)
+		col.shape = sh
+		area.add_child(col)
+		area.body_entered.connect(_on_gust_entered.bind(mult))
+		area.body_exited.connect(_on_gust_exited)
+		add_child(area)
+		# Wind streaks: thin emissive slabs at two heights, deterministic offsets.
+		var streak := Color(0.78, 0.90, 1.0)
+		for k in 5:
+			var sz := z0 - 1.5 - k * (length - 2.0) / 5.0
+			var sx := (float((k * 53) % 7) / 7.0 - 0.5) * bw * 0.8
+			_prop_box(sx, TOP_Y + 0.7 + float(k % 2) * 0.6, sz,
+					Vector3(0.05, 0.05, 1.4), streak, 0.4, streak, true)
+
+
+func _on_gust_entered(body: Node3D, mult: float) -> void:
+	if body.is_in_group("player") and body.has_method("set_speed_mult"):
+		body.set_speed_mult(mult)
+
+
+func _on_gust_exited(body: Node3D) -> void:
+	if body.is_in_group("player") and body.has_method("set_speed_mult"):
+		body.set_speed_mult(1.0)
+
+
 ## Bounce pads: a flush (short) Area3D 1.5 m before the strip's far edge. The pad
 ## has no collision; entering it while grounded launches the player over the
 ## following static gap with a coin arc. A missed pad (passed mid-air) still leaves
@@ -1485,12 +2030,16 @@ func _spawn_coin(parent: Node3D, lpos: Vector3) -> void:
 	col.shape = sh
 	coin.add_child(col)
 	var mi := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.35
-	cm.bottom_radius = 0.35
-	cm.height = 0.08
-	cm.radial_segments = 16
-	mi.mesh = cm
+	# W2 perf: share ONE coin mesh across every coin of the level (was a fresh
+	# CylinderMesh per coin -> hundreds of unique meshes). Each coin keeps its
+	# own MeshInstance3D transform (spin), only the mesh resource is shared.
+	if _coin_mesh == null:
+		_coin_mesh = CylinderMesh.new()
+		_coin_mesh.top_radius = 0.35
+		_coin_mesh.bottom_radius = 0.35
+		_coin_mesh.height = 0.08
+		_coin_mesh.radial_segments = 16
+	mi.mesh = _coin_mesh
 	mi.rotation_degrees = Vector3(90, 0, 0)
 	mi.material_override = _mat(Color(1.0, 0.82, 0.2), 0.3, Color(0.55, 0.42, 0.05), true)
 	coin.add_child(mi)
@@ -1534,6 +2083,11 @@ func _build_light() -> void:
 	sun.light_color = cfg["sun"]
 	sun.light_energy = float(cfg.get("sun_energy", 1.1))
 	sun.shadow_enabled = true
+	# W2 visual: bound the sun shadow map to the play area (mobile-cheap: a
+	# tighter max distance keeps the shadow map crisp where it matters) and
+	# soften shadows so they read as ambient occlusion rather than hard black.
+	sun.directional_shadow_max_distance = 60.0
+	sun.shadow_opacity = 0.55
 	add_child(sun)
 	var env := WorldEnvironment.new()
 	env.name = "Env"
@@ -1552,6 +2106,14 @@ func _build_light() -> void:
 	e.fog_enabled = true
 	e.fog_light_color = cfg["sky_horizon"]
 	e.fog_density = float(cfg.get("fog", 0.006))
+	# W2 visual: filmic tonemapper (richer highlight rolloff than the default
+	# linear) + a modest glow so emissive accents (neon, lava, crystals, lanterns)
+	# bloom. Glow is cheap on mobile and needs no extra geometry.
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.glow_enabled = true
+	e.glow_intensity = 0.55
+	e.glow_strength = 1.0
+	e.glow_bloom = 0.05
 	env.environment = e
 	add_child(env)
 

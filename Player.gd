@@ -46,6 +46,10 @@ var _arm_r: Node3D
 var _leg_l: Node3D
 var _leg_r: Node3D
 var _dust: CPUParticles3D
+## W2 perf: one cached ray-query object reused by the autopilot's per-frame
+## _ray() calls instead of allocating a PhysicsRayQueryParameters3D + array
+## every frame (from/to are mutated in place; single-threaded physics).
+var _ray_q := PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.ZERO)
 
 
 func _ready() -> void:
@@ -186,7 +190,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _ray(sp: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> Dictionary:
-	return sp.intersect_ray(PhysicsRayQueryParameters3D.create(from, to))
+	_ray_q.from = from
+	_ray_q.to = to
+	return sp.intersect_ray(_ray_q)
 
 
 func _autopilot_think() -> void:

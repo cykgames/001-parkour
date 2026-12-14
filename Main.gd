@@ -2,7 +2,8 @@ extends Node3D
 ## Root orchestrator: wires level/player/HUD/camera/audio, finish flow,
 ## star rating, records, next-level progression, coin burst particles.
 
-var _coin_burst: CPUParticles3D
+var _fx_pool: Array = []
+var _fx_idx := 0
 var _land_dust: CPUParticles3D
 var _finished_handled := false
 
@@ -21,33 +22,39 @@ func _ready() -> void:
 	player.landed.connect(_on_landed)
 	player.fell.connect(_on_fell)
 	hud.run_started.connect(_on_run_started)
-	_build_coin_burst()
+	_build_fx_pool()
 	_build_land_dust()
 
 
-func _build_coin_burst() -> void:
-	_coin_burst = CPUParticles3D.new()
-	_coin_burst.emitting = false
-	_coin_burst.one_shot = true
-	_coin_burst.amount = 12
-	_coin_burst.lifetime = 0.5
-	_coin_burst.explosiveness = 1.0
-	_coin_burst.direction = Vector3(0, 1, 0)
-	_coin_burst.spread = 180.0
-	_coin_burst.initial_velocity_min = 2.0
-	_coin_burst.initial_velocity_max = 4.0
-	_coin_burst.gravity = Vector3(0, -4, 0)
-	_coin_burst.scale_amount_min = 0.06
-	_coin_burst.scale_amount_max = 0.12
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.1, 0.1, 0.1)
-	_coin_burst.mesh = bm
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.85, 0.2)
-	mat.emission_enabled = true
-	mat.emission = Color(0.6, 0.45, 0.05)
-	_coin_burst.material_override = mat
-	add_child(_coin_burst)
+## W2 perf/visual: a small POOL of coin-burst emitters reused round-robin.
+## Rapid coin pickups no longer all fire one emitter (visual popping) and no
+## nodes are allocated at pickup time. Bounded budget: 4 emitters x 12 particles.
+func _build_fx_pool() -> void:
+	for k in 4:
+		var p := CPUParticles3D.new()
+		p.name = "CoinBurst_%d" % k
+		p.emitting = false
+		p.one_shot = true
+		p.amount = 12
+		p.lifetime = 0.5
+		p.explosiveness = 1.0
+		p.direction = Vector3(0, 1, 0)
+		p.spread = 180.0
+		p.initial_velocity_min = 2.0
+		p.initial_velocity_max = 4.0
+		p.gravity = Vector3(0, -4, 0)
+		p.scale_amount_min = 0.06
+		p.scale_amount_max = 0.12
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.1, 0.1, 0.1)
+		p.mesh = bm
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(1.0, 0.85, 0.2)
+		mat.emission_enabled = true
+		mat.emission = Color(0.6, 0.45, 0.05)
+		p.material_override = mat
+		_fx_pool.append(p)
+		add_child(p)
 
 
 ## Landing dust: a small one-shot puff at the player's feet on every landing
@@ -121,8 +128,11 @@ func _on_fell() -> void:
 func _on_coin_taken(pos: Vector3) -> void:
 	hud.add_coin()
 	audio.play("coin")
-	_coin_burst.global_position = pos
-	_coin_burst.restart()
+	if not _fx_pool.is_empty():
+		var p: CPUParticles3D = _fx_pool[_fx_idx]
+		_fx_idx = (_fx_idx + 1) % _fx_pool.size()
+		p.global_position = pos
+		p.restart()
 	_vibrate(15)
 
 
