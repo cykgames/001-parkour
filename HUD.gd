@@ -139,6 +139,12 @@ func _build_vignette() -> void:
 	_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_vignette)
+	# W2 critique fix (F3 + review HIGH-1): follow viewport resizes via the
+	# size_changed signal. NOTIFICATION_RESIZED is NOT in scope for a
+	# CanvasLayer (Control-scope constant) -- using it here was a parse error
+	# that broke the whole HUD.
+	if not get_viewport().size_changed.is_connected(_fit_vignette):
+		get_viewport().size_changed.connect(_fit_vignette)
 	_fit_vignette()
 
 
@@ -153,11 +159,6 @@ func _fit_vignette() -> void:
 	var aspect := vp_size.y / vp_size.x
 	_vignette_tex.width = 512
 	_vignette_tex.height = int(clampf(aspect, 0.5, 2.0) * 512.0)
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_RESIZED:
-		_fit_vignette()
 
 
 func _build_ui() -> void:

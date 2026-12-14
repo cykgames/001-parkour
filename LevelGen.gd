@@ -1945,7 +1945,9 @@ func _build_gusts() -> void:
 		wind.lifetime = 1.2
 		wind.preprocess = 0.6
 		wind.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		wind.position = Vector3(0, TOP_Y + 0.6, cz)
+		# Local offset from the GustZone area (already at TOP_Y+0.5, cz);
+		# review HIGH-2 fix: world coords here double-offset the emitter.
+		wind.position = Vector3(0, 0.1, 0)
 		wind.emission_box_extents = Vector3(bw * 0.45, 0.5, length * 0.45)
 		wind.direction = Vector3(0, 0, -1)
 		wind.spread = 12.0

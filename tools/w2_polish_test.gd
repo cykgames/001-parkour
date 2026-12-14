@@ -238,6 +238,16 @@ func _sec_visual_hud() -> void:
 		"VISUAL_HUD radial vignette layer")
 	_expect(hud.contains("_progress"),
 		"VISUAL_HUD course progress bar")
+	# W2 review HIGH-1 gate: actually PARSE the game scripts, not just string-
+	# match them. A parse error (e.g. Control-scope constant used in a
+	# CanvasLayer script) makes load() return a non-null script whose
+	# can_instantiate() is false -- the old static checks sailed past that.
+	for path in ["res://HUD.gd", "res://LevelGen.gd", "res://Player.gd",
+			"res://Main.gd", "res://CameraRig.gd", "res://Joystick.gd",
+			"res://Music.gd", "res://Game.gd"]:
+		var sc: Script = load(path)
+		_expect(sc != null and sc.can_instantiate(),
+			"SCRIPT_PARSE %s parses (can_instantiate)" % path.get_file())
 
 
 func _sec_scene_obstacles() -> void:
