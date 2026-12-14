@@ -1,6 +1,6 @@
 extends Node
-## Procedural chiptune music: seven tracks synthesised in real time, one per
-## musical mood, mapped to the 15 level themes.
+## Procedural chiptune music: nine tracks synthesised in real time, one per
+## musical mood, mapped to the 17 level themes.
 ##
 ## Nothing here loads an audio file. Each track is a note pattern plus a
 ## tempo, and [AudioStreamGenerator] turns it into samples on the fly, so the
@@ -27,7 +27,7 @@ const DRUM_KICK := 1
 const DRUM_SNARE := 2
 const DRUM_HAT := 4
 
-## The seven tracks. Every pattern is a run of 16th notes; -1 is a rest and
+## The nine tracks. Every pattern is a run of 16th notes; -1 is a rest and
 ## any other number is a MIDI note. Drum steps are bit flags (see above).
 ## Each track differs in scale, tempo, timbre and rhythm on purpose:
 ##  - meadow:         bright and bouncy, square lead, four-on-the-floor hats.
@@ -37,6 +37,8 @@ const DRUM_HAT := 4
 ##  - ethereal:       dreamy sawtooth pads, long notes, no drums.
 ##  - mysterious:     dark sparse C#-minor drone with minor-2nd tension.
 ##  - soaring:        airy epic G-major melody with octave leaps, light kit.
+##  - neon_rush:      fast A-harmonic-minor cyberpunk run, saw lead, driving kit.
+##  - orbital_drift:  slow D-dorian space ambient, sparse long pads, no drums.
 ## (static var, not const: PackedInt32Array literals are not constant
 ## expressions in GDScript.)
 static var TRACKS: Dictionary = {
@@ -231,9 +233,64 @@ static var TRACKS: Dictionary = {
 		"arp_tau": 0.2,
 		"arp_amp": 0.06,
 	},
+	&"neon_rush": {
+		"tempo": 138.0,
+		"spb": 4,
+		"lead": PackedInt32Array([
+			81, -1, 80, -1, 81, -1, 76, -1, 72, -1, 76, -1, 80, -1, 84, -1,
+			83, -1, 81, -1, 80, -1, 77, -1, 76, -1, 74, -1, 72, -1, 71, -1,
+		]),
+		"bass": PackedInt32Array([
+			45, -1, 45, 45, -1, 45, 45, -1, 41, -1, 41, 41, -1, 41, 41, -1,
+			38, -1, 38, 38, -1, 38, 38, -1, 40, -1, 40, 44, -1, 44, 44, -1,
+		]),
+		"arp": PackedInt32Array([
+			69, -1, 72, -1, 76, -1, 80, -1, 77, -1, 72, -1, 69, -1, 68, -1,
+			69, -1, 72, -1, 77, -1, 81, -1, 76, -1, 72, -1, 69, -1, 68, -1,
+		]),
+		"drums": PackedInt32Array([
+			5, 4, 4, 4, 6, 4, 4, 4, 5, 4, 4, 4, 6, 4, 4, 7,
+			5, 4, 4, 4, 6, 4, 4, 4, 5, 4, 6, 4, 6, 4, 6, 7,
+		]),
+		"lead_wave": 1,
+		"lead_tau": 0.25,
+		"lead_amp": 0.14,
+		"bass_wave": 0,
+		"bass_tau": 0.30,
+		"bass_amp": 0.20,
+		"arp_wave": 0,
+		"arp_tau": 0.12,
+		"arp_amp": 0.06,
+	},
+	&"orbital_drift": {
+		"tempo": 84.0,
+		"spb": 4,
+		"lead": PackedInt32Array([
+			74, -1, -1, -1, -1, -1, -1, -1, 77, -1, -1, -1, -1, -1, -1, -1,
+			81, -1, -1, -1, -1, -1, -1, -1, 79, -1, -1, -1, -1, -1, -1, -1,
+		]),
+		"bass": PackedInt32Array([
+			38, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+			41, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+		]),
+		"arp": PackedInt32Array([
+			-1, 62, -1, -1, -1, -1, 69, -1, -1, -1, -1, 65, -1, -1, -1, -1,
+			-1, 62, -1, -1, -1, -1, 74, -1, -1, 72, -1, -1, -1, -1, 69, -1,
+		]),
+		"drums": PackedInt32Array(),
+		"lead_wave": 2,
+		"lead_tau": 3.0,
+		"lead_amp": 0.10,
+		"bass_wave": 2,
+		"bass_tau": 2.4,
+		"bass_amp": 0.13,
+		"arp_wave": 2,
+		"arp_tau": 1.4,
+		"arp_amp": 0.04,
+	},
 }
 
-## Level theme name -> track. All 15 themes are covered; unknown names fall
+## Level theme name -> track. All 17 themes are covered; unknown names fall
 ## back to the default (meadow).
 const LEVEL_TRACKS := {
 	"GRASSLAND": &"meadow",
@@ -251,6 +308,8 @@ const LEVEL_TRACKS := {
 	"RUINED_CASTLE": &"mysterious",
 	"SKY_BRIDGE": &"soaring",
 	"MOUNTAIN_PASS": &"soaring",
+	"CYBER_ROOFTOPS": &"neon_rush",
+	"SPACE_STATION": &"orbital_drift",
 }
 
 var _enabled := true

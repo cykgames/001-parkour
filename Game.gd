@@ -2,7 +2,7 @@ extends Node
 ## Autoload singleton: level index, best records (user://), headless flag.
 
 const SAVE_PATH := "user://parkour_save.json"
-const LEVEL_COUNT := 15
+const LEVEL_COUNT := 17
 
 var level_index := 0
 var headless := false

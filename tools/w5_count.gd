@@ -1,7 +1,7 @@
 extends Node
 ## W5B cross-game integration helper for 001-parkour (headless, no gameplay).
 ## Sections (cmdline user args after "--", e.g. `-- section=count`):
-##   count : LevelGen.LEVELS.size() == 15 and Game.LEVEL_COUNT == 15
+##   count : LevelGen.LEVELS.size() == 17 and Game.LEVEL_COUNT == 17
 ##   music : every level name is present in Music.LEVEL_TRACKS (no reliance
 ##           on the meadow fallback) and maps to a track in Music.TRACKS
 ##   det   : generation determinism - every level is built twice in this
@@ -12,7 +12,7 @@ extends Node
 ## executed section, then W5_PASS or W5_FAIL count=N. Exit 0 only if every
 ## executed section passes.
 
-const EXPECT_COUNT := 15
+const EXPECT_COUNT := 17
 
 var _fails := 0
 

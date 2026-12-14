@@ -1,5 +1,5 @@
 extends Node3D
-## Procedural voxel course, 15 themed levels. Forward = -Z.
+## Procedural voxel course, 17 themed levels. Forward = -Z.
 ## Static terrain: one StaticBody3D + chunked ArrayMesh (vertex colors).
 ## Moving platforms: AnimatableBody3D (sync_to_physics). Coins: Area3D.
 ## Physics-relevant geometry keeps MVP jump range (4.64m) valid: static gaps <= 4.0m.
@@ -211,6 +211,30 @@ const LEVELS := [
 		"decor": "volcano", "horizon": "ash", "fog": 0.011, "ambient": 0.5, "sun_energy": 1.15,
 		"mover_amp": 2.0, "mover_period": 3.8,
 		"crumbles": [1], "bounces": [3],
+	},
+	{
+		"name": "CYBER_ROOFTOPS", "width": 4.0, "strip_len": 30.0,
+		"gaps": [2.0, 2.5, 3.0, 3.2, 3.5, 3.5], "movers": [], "obstacles": 2, "par": 52.0,
+		# Cyberpunk neon rooftops: dark asphalt decks under a near-black sky,
+		# cyan/magenta neon accents. Horizon = neon city towers RISING FROM
+		# BELOW the course (grounded, not floating). Easy: GRASSLAND-class gaps.
+		"grass": Color(0.16, 0.17, 0.22), "dirt": Color(0.12, 0.12, 0.16),
+		"stone": Color(0.20, 0.21, 0.27), "mover_col": Color(0.9, 0.2, 0.7),
+		"sky_top": Color(0.02, 0.02, 0.05), "sky_horizon": Color(0.10, 0.06, 0.16),
+		"sun": Color(0.55, 0.65, 0.95), "sun_rot": Vector3(-55, -20, 0),
+		"decor": "cyber", "horizon": "cyber", "fog": 0.010, "ambient": 0.35, "sun_energy": 0.7,
+	},
+	{
+		"name": "SPACE_STATION", "width": 4.0, "strip_len": 30.0,
+		"gaps": [2.0, 2.5, 3.0, 3.2, 3.5, 3.5], "movers": [], "obstacles": 3, "par": 55.0,
+		# Space-station exterior: dark hull decks, near-black sky, cyan/teal
+		# accents, low ambient. Horizon = CONNECTED station modules + starfield;
+		# only the distant asteroids float. Easy: GRASSLAND-class gaps.
+		"grass": Color(0.30, 0.34, 0.38), "dirt": Color(0.20, 0.23, 0.27),
+		"stone": Color(0.36, 0.40, 0.46), "mover_col": Color(0.2, 0.8, 0.8),
+		"sky_top": Color(0.01, 0.01, 0.03), "sky_horizon": Color(0.04, 0.08, 0.12),
+		"sun": Color(0.80, 0.90, 1.0), "sun_rot": Vector3(-60, 30, 0),
+		"decor": "space", "horizon": "space", "fog": 0.004, "ambient": 0.25, "sun_energy": 0.9,
 	},
 ]
 
@@ -480,6 +504,24 @@ func _spawn_prop(theme: String, x: float, z: float, rng: RandomNumberGenerator) 
 				_obsidian_shard(x, z, rng)
 			else:
 				_ember_rock(x, z, rng)
+		"cyber":
+			if rng.randf() < 0.3:
+				_neon_sign(x, z, rng)
+			elif rng.randf() < 0.5:
+				_antenna(x, z, rng)
+			elif rng.randf() < 0.7:
+				_ac_unit(x, z, rng)
+			else:
+				_glow_vent(x, z, rng)
+		"space":
+			if rng.randf() < 0.3:
+				_console_panel(x, z, rng)
+			elif rng.randf() < 0.55:
+				_pipe_run(x, z, rng)
+			elif rng.randf() < 0.75:
+				_docking_clamp(x, z, rng)
+			else:
+				_warning_stripes(x, z, rng)
 		_:
 			_rock(x, z, rng, cfg["stone"])
 
@@ -674,6 +716,77 @@ func _ember_rock(x: float, z: float, rng: RandomNumberGenerator) -> void:
 			Color(0.7, 0.25, 0.05), true)
 
 
+# --- CYBER_ROOFTOPS decor props (neon signs / antenna / AC units / vents) ---
+
+func _neon_sign(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Rooftop neon sign: dark post + frame with an emissive tube face.
+	var neon := Color(0.1, 0.9, 1.0) if rng.randf() < 0.5 else Color(1.0, 0.2, 0.8)
+	var h := rng.randf_range(1.4, 2.2)
+	_prop_box(x, TOP_Y + h / 2.0, z, Vector3(0.12, h, 0.12), Color(0.1, 0.1, 0.13), 0.8)
+	_prop_box(x, TOP_Y + h + 0.35, z, Vector3(1.1, 0.7, 0.12), Color(0.06, 0.06, 0.09), 0.7)
+	_prop_box(x, TOP_Y + h + 0.35, z - 0.08, Vector3(0.85, 0.45, 0.06), neon, 0.5, neon, true)
+
+
+func _antenna(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Rooftop antenna mast with crossbar and an emissive red tip light.
+	var h := rng.randf_range(2.2, 3.4)
+	_prop_box(x, TOP_Y + h / 2.0, z, Vector3(0.1, h, 0.1), Color(0.25, 0.26, 0.3), 0.6)
+	_prop_box(x, TOP_Y + h * 0.7, z, Vector3(0.7, 0.08, 0.08), Color(0.25, 0.26, 0.3), 0.6)
+	_prop_box(x, TOP_Y + h + 0.1, z, Vector3(0.16, 0.16, 0.16), Color(1.0, 0.25, 0.25), 0.5,
+			Color(0.9, 0.15, 0.15), true)
+
+
+func _ac_unit(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Rooftop AC / compressor box with a dark fan grille face.
+	var w := rng.randf_range(0.8, 1.2)
+	_prop_box(x, TOP_Y + w * 0.4, z, Vector3(w, w * 0.8, w), Color(0.35, 0.37, 0.42), 0.7)
+	_prop_box(x, TOP_Y + w * 0.45, z - w / 2.0 - 0.03, Vector3(w * 0.7, w * 0.5, 0.06),
+			Color(0.15, 0.16, 0.19), 0.6)
+
+
+func _glow_vent(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Glowing roof vent: dark hood over an emissive cyan slot.
+	_prop_box(x, TOP_Y + 0.35, z, Vector3(0.9, 0.7, 0.9), Color(0.18, 0.19, 0.23), 0.7)
+	_prop_box(x, TOP_Y + 0.75, z, Vector3(0.7, 0.12, 0.7), Color(0.1, 0.85, 0.9), 0.5,
+			Color(0.08, 0.65, 0.72), true)
+
+
+# --- SPACE_STATION decor props (consoles / pipes / clamps / warning stripes) ---
+
+func _console_panel(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Station console: dark pedestal with an emissive teal readout strip.
+	_prop_box(x, TOP_Y + 0.45, z, Vector3(0.9, 0.9, 0.5), Color(0.2, 0.23, 0.27), 0.6)
+	_prop_box(x, TOP_Y + 0.95, z - 0.1, Vector3(0.7, 0.1, 0.4), Color(0.1, 0.75, 0.8), 0.5,
+			Color(0.08, 0.55, 0.6), true)
+
+
+func _pipe_run(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Pipe run: a support post carrying two stacked horizontal pipes.
+	var h := rng.randf_range(0.8, 1.3)
+	_prop_box(x, TOP_Y + h / 2.0, z, Vector3(0.16, h, 0.16), Color(0.3, 0.33, 0.38), 0.5)
+	_prop_box(x, TOP_Y + h, z, Vector3(1.6, 0.22, 0.22), Color(0.4, 0.44, 0.5), 0.4)
+	_prop_box(x, TOP_Y + h - 0.35, z + 0.3, Vector3(1.6, 0.18, 0.18), Color(0.33, 0.36, 0.42), 0.4)
+
+
+func _docking_clamp(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Docking clamp: base plate + two opposing jaws + emissive guide light.
+	_prop_box(x, TOP_Y + 0.15, z, Vector3(1.0, 0.3, 1.0), Color(0.24, 0.27, 0.32), 0.6)
+	_prop_box(x - 0.35, TOP_Y + 0.6, z, Vector3(0.2, 0.6, 0.5), Color(0.35, 0.38, 0.44), 0.5)
+	_prop_box(x + 0.35, TOP_Y + 0.6, z, Vector3(0.2, 0.6, 0.5), Color(0.35, 0.38, 0.44), 0.5)
+	_prop_box(x, TOP_Y + 0.32, z, Vector3(0.3, 0.08, 0.3), Color(0.1, 0.8, 0.85), 0.5,
+			Color(0.08, 0.6, 0.65), true)
+
+
+func _warning_stripes(x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# Warning stripes: low kerb with alternating emissive amber / dark segments.
+	for k in 3:
+		var amber := k % 2 == 0
+		var col := Color(0.9, 0.7, 0.1) if amber else Color(0.12, 0.12, 0.14)
+		var emis := Color(0.6, 0.45, 0.05) if amber else Color(0, 0, 0)
+		_prop_box(x + (k - 1) * 0.45, TOP_Y + 0.2, z, Vector3(0.4, 0.4, 0.5), col, 0.7,
+				emis, amber)
+
+
 ## Distant scenery: big desaturated shapes on the horizon so the world does not
 ## visibly end at the play lane. No collision, well outside [-8, 8]. Backdrop
 ## props cast no shadows (mobile draw-call hygiene). Per-level horizon style.
@@ -802,6 +915,57 @@ func _spawn_bg(style: String, rng: RandomNumberGenerator, stone: Color, z: float
 							Color(0.30, 0.28, 0.27), 1.0, Color(0, 0, 0), false, true)
 					_prop_box(sx * 1.3, TOP_Y + 8.5, jz - 8.0, Vector3(3.0, 1.0, 3.0),
 							Color(1.0, 0.45, 0.1), 0.6, Color(0.85, 0.3, 0.05), true, true)
+			"cyber":
+				# CYBER_ROOFTOPS: neon city towers RISING FROM BELOW the course.
+				# Tall dark boxes rooted deep under the rooftops (grounded, not
+				# floating), each with emissive neon strip accents (cyan/magenta)
+				# and a rooftop beacon -- a neon cityscape below/around the run.
+				var h := rng.randf_range(14.0, 26.0)
+				var w := rng.randf_range(4.0, 8.0)
+				var neon := Color(0.1, 0.9, 1.0) if rng.randf() < 0.5 else Color(1.0, 0.2, 0.8)
+				_prop_box(sx, TOP_Y + h / 2.0 - 14.0, jz, Vector3(w, h, w),
+						Color(0.05, 0.05, 0.09), 0.9, Color(0, 0, 0), false, true)
+				# Vertical neon strips on two faces (emissive, no shadow).
+				_prop_box(sx + w / 2.0 + 0.06, TOP_Y + h / 2.0 - 14.0, jz,
+						Vector3(0.12, h * 0.8, 0.3), neon, 0.5, neon, true, true)
+				_prop_box(sx, TOP_Y + h / 2.0 - 14.0, jz + w / 2.0 + 0.06,
+						Vector3(0.3, h * 0.8, 0.12), neon, 0.5, neon, true, true)
+				# Rooftop beacon at the tower top.
+				_prop_box(sx, TOP_Y + h - 14.0 + 0.3, jz, Vector3(0.4, 0.6, 0.4),
+						neon, 0.5, neon, true, true)
+			"space":
+				# SPACE_STATION: connected station modules at side distances --
+				# a grounded hull spine with attached module boxes and a docking
+				# arm (the station itself never floats). Emissive panel lines,
+				# a starfield above, and floating asteroids BEYOND the station
+				# (only the asteroids float).
+				var w := rng.randf_range(6.0, 10.0)
+				var hull := Color(0.13, 0.15, 0.19)
+				_prop_box(sx, TOP_Y - 3.0, jz, Vector3(w, 5.0, w * 1.6), hull, 0.7,
+						Color(0, 0, 0), false, true)
+				# Emissive panel line wrapping the hull.
+				_prop_box(sx, TOP_Y - 1.6, jz, Vector3(w + 0.1, 0.15, w * 1.6 + 0.1),
+						Color(0.1, 0.8, 0.85), 0.5, Color(0.08, 0.6, 0.65), true, true)
+				# Attached module + docking arm bridging module to hull.
+				var mw := w * 0.55
+				var mjz := jz + rng.randf_range(-4.0, 4.0)
+				_prop_box(sx * 0.72, TOP_Y - 2.2, mjz, Vector3(mw, mw, mw),
+						hull.lightened(0.06), 0.7, Color(0, 0, 0), false, true)
+				_prop_box(sx * 0.86, TOP_Y - 2.2, mjz, Vector3(absf(sx) * 0.32, 0.5, 0.5),
+						hull.lightened(0.1), 0.7, Color(0, 0, 0), false, true)
+				# Starfield: small emissive dots scattered above/beyond.
+				for k in 5:
+					_prop_box(sx + rng.randf_range(-10.0, 10.0),
+							TOP_Y + rng.randf_range(6.0, 18.0),
+							jz + rng.randf_range(-10.0, 10.0),
+							Vector3(0.15, 0.15, 0.15), Color(0.9, 0.95, 1.0), 0.5,
+							Color(0.8, 0.85, 1.0), true, true)
+				# Floating asteroids BEYOND the station (only these float).
+				if rng.randf() < 0.5:
+					var aw := rng.randf_range(1.0, 2.5)
+					_prop_box(sx * 1.6, TOP_Y + rng.randf_range(2.0, 8.0),
+							jz + rng.randf_range(-8.0, 8.0), Vector3(aw, aw * 0.8, aw),
+							Color(0.25, 0.24, 0.26), 1.0, Color(0, 0, 0), false, true)
 			_:
 				var h := rng.randf_range(4.0, 13.0)
 				var w := rng.randf_range(6.0, 15.0)
@@ -1494,6 +1658,21 @@ func _build_ambient_particles() -> void:
 			p.initial_velocity_max = 0.3
 			p.scale_amount_min = 0.08
 			p.scale_amount_max = 0.16
+		"cyber":
+			col = Color(0.4, 0.9, 1.0)  # neon-lit drizzle sparkle (emissive)
+			emis = Color(0.1, 0.4, 0.5)
+			p.gravity = Vector3(0, -0.4, 0)
+			p.direction = Vector3(0, -1, 0)
+			p.spread = 15.0
+			p.initial_velocity_min = 0.2
+			p.initial_velocity_max = 0.45
+		"space":
+			col = Color(0.7, 0.9, 1.0)  # slow station dust motes (near-weightless)
+			p.gravity = Vector3(0, 0.01, 0)
+			p.direction = Vector3(0.2, 0.05, 0)
+			p.spread = 60.0
+			p.initial_velocity_min = 0.03
+			p.initial_velocity_max = 0.12
 		_:
 			return
 	var bm := BoxMesh.new()
@@ -1536,6 +1715,10 @@ func _build_light_accents() -> void:
 			accent = Color(0.65, 0.85, 1.0); energy = 0.5; y = 2.0
 		"mirror":
 			accent = Color(0.7, 0.85, 1.0); energy = 0.5; y = 1.6
+		"cyber":
+			accent = Color(0.6, 0.25, 0.9); energy = 0.8; y = 2.2
+		"space":
+			accent = Color(0.2, 0.8, 0.85); energy = 0.6; y = 2.0
 		_:
 			return
 	var l := OmniLight3D.new()
