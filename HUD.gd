@@ -229,6 +229,7 @@ func _build_ui() -> void:
 	# Quadrant rect (user request 2026-12-14): the stick owns the bottom-left
 	# 1/4 of the screen at any resolution; everything else can orbit.
 	_joy.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_joy.anchor_top = 0.5
 	_joy.anchor_right = 0.5
 	_joy.anchor_bottom = 1.0
 	_joy.offset_left = 0.0
