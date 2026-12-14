@@ -1,3 +1,4 @@
 .godot/
 build/
 tools_dl.py
+*.uid  # Godot 4.4+ generated script UIDs
