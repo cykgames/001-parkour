@@ -1936,6 +1936,26 @@ func _build_gusts() -> void:
 			var sx := (float((k * 53) % 7) / 7.0 - 0.5) * bw * 0.8
 			_prop_box(sx, TOP_Y + 0.7 + float(k % 2) * 0.6, sz,
 					Vector3(0.05, 0.05, 1.4), streak, 0.4, streak, true)
+		# W2 critique fix (F2): moving wind particles so the gust mechanic has
+		# visible feedback at chase-cam distance (static slabs alone were too
+		# subtle). Budget: 12/zone x 4 zones = 48 + 24 ambient = 72 <= 96 cap.
+		var wind := CPUParticles3D.new()
+		wind.name = "GustWind_%d" % i
+		wind.amount = 12
+		wind.lifetime = 1.2
+		wind.preprocess = 0.6
+		wind.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		wind.position = Vector3(0, TOP_Y + 0.6, cz)
+		wind.emission_box_extents = Vector3(bw * 0.45, 0.5, length * 0.45)
+		wind.direction = Vector3(0, 0, -1)
+		wind.spread = 12.0
+		wind.gravity = Vector3(0, 0, 0)
+		wind.initial_velocity_min = 6.0
+		wind.initial_velocity_max = 9.0
+		wind.scale_amount_min = 0.04
+		wind.scale_amount_max = 0.09
+		wind.color = Color(0.78, 0.90, 1.0, 0.55)
+		area.add_child(wind)
 
 
 func _on_gust_entered(body: Node3D, mult: float) -> void:

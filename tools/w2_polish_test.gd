@@ -353,6 +353,24 @@ func _tree_sig(root: Node) -> int:
 				snappedf(b.z.x, 0.0001), snappedf(b.z.y, 0.0001), snappedf(b.z.z, 0.0001)])
 		if n is MeshInstance3D:
 			h = hash([h, _mesh_sig((n as MeshInstance3D).mesh)])
+		if n is MultiMeshInstance3D:
+			# W2 batches decor into MultiMesh; the old signature only hashed
+			# MeshInstance3D meshes, so batched geometry was invisible to the
+			# determinism gate. Hash instance_count + every instance transform
+			# and color so batching regressions are caught.
+			var mm: MultiMesh = (n as MultiMeshInstance3D).multimesh
+			if mm != null:
+				h = hash([h, mm.instance_count])
+				for k in mm.instance_count:
+					var it := mm.get_instance_transform(k)
+					var ib := it.basis
+					h = hash([h,
+						snappedf(it.origin.x, 0.0001), snappedf(it.origin.y, 0.0001), snappedf(it.origin.z, 0.0001),
+						snappedf(ib.x.x, 0.0001), snappedf(ib.x.y, 0.0001), snappedf(ib.x.z, 0.0001),
+						snappedf(ib.y.x, 0.0001), snappedf(ib.y.y, 0.0001), snappedf(ib.y.z, 0.0001),
+						snappedf(ib.z.x, 0.0001), snappedf(ib.z.y, 0.0001), snappedf(ib.z.z, 0.0001)])
+					var ic := mm.get_instance_color(k)
+					h = hash([h, snappedf(ic.r, 0.001), snappedf(ic.g, 0.001), snappedf(ic.b, 0.001), snappedf(ic.a, 0.001)])
 		for c in n.get_children():
 			stack.push_back(c)
 	return h

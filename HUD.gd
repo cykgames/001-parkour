@@ -39,6 +39,7 @@ var _joy: Joystick
 ## W2 visual: radial vignette (edge darkening, GradientTexture2D) + a thin
 ## course-progress bar under the top HUD. Both mouse-IGNORE (never eat input).
 var _vignette: TextureRect
+var _vignette_tex: GradientTexture2D
 var _progress: ProgressBar
 
 @onready var player: CharacterBody3D = get_parent().get_node("Player")
@@ -117,31 +118,55 @@ func _on_cam_pressed() -> void:
 	_cam_glyph.text = CAM_MODE_NAMES[rig.view_mode]
 
 
-func _build_ui() -> void:
-	# CanvasLayer is not a CanvasItem: query the viewport rect directly.
-	var vp_size := get_viewport().get_visible_rect().size
-	var portrait := vp_size.y > vp_size.x
-	# W2 visual: radial vignette -- transparent centre, darkened edges. Added
-	# FIRST so it sits under every other HUD element (labels/buttons stay crisp).
-	# GradientTexture2D FILL_RADIAL: offset 0 = centre (fill_from), 1 = rim.
+## W2 visual: radial vignette -- transparent centre, darkened edges.
+## W2 critique fix (F3): texture dimensions follow the viewport aspect so the
+## radial falloff stays circular on portrait phones (a square 256x256 texture
+## stretched to 9:19.5 over-darkened top/bottom and banded). Rebuilt on resize.
+func _build_vignette() -> void:
 	var vgrad := Gradient.new()
 	vgrad.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
 	vgrad.colors = PackedColorArray([
 		Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.42)])
-	var vtex := GradientTexture2D.new()
-	vtex.gradient = vgrad
-	vtex.fill = GradientTexture2D.FILL_RADIAL
-	vtex.fill_from = Vector2(0.5, 0.5)
-	vtex.fill_to = Vector2(0.5, 0.0)
-	vtex.width = 256
-	vtex.height = 256
+	_vignette_tex = GradientTexture2D.new()
+	_vignette_tex.gradient = vgrad
+	_vignette_tex.fill = GradientTexture2D.FILL_RADIAL
+	_vignette_tex.fill_from = Vector2(0.5, 0.5)
+	_vignette_tex.fill_to = Vector2(0.5, 0.0)
 	_vignette = TextureRect.new()
-	_vignette.texture = vtex
+	_vignette.texture = _vignette_tex
 	_vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_vignette.stretch_mode = TextureRect.STRETCH_SCALE
 	_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_vignette)
+	_fit_vignette()
+
+
+## Match the vignette texture to the viewport aspect (circular falloff in
+## screen space). Called on build and on every resize.
+func _fit_vignette() -> void:
+	if _vignette_tex == null:
+		return
+	var vp_size := get_viewport().get_visible_rect().size
+	if vp_size.x <= 0.0 or vp_size.y <= 0.0:
+		return
+	var aspect := vp_size.y / vp_size.x
+	_vignette_tex.width = 512
+	_vignette_tex.height = int(clampf(aspect, 0.5, 2.0) * 512.0)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED:
+		_fit_vignette()
+
+
+func _build_ui() -> void:
+	# CanvasLayer is not a CanvasItem: query the viewport rect directly.
+	var vp_size := get_viewport().get_visible_rect().size
+	var portrait := vp_size.y > vp_size.x
+	# W2 visual: radial vignette (aspect-aware, see _build_vignette). Added
+	# FIRST so it sits under every other HUD element (labels/buttons stay crisp).
+	_build_vignette()
 	# Top bar background + labels
 	var topbg := ColorRect.new()
 	topbg.color = Color(0, 0, 0, 0.35)
