@@ -144,3 +144,11 @@
 - 整合測試：`tools/w5_count.tscn`（section=count/lights/music/det）；driver 在 artifacts `tools/w5_integration.py`。
 - 票檔：`D:\cykagent-artifacts\games_expand_20261213\logs\W5_critique_*.md` / `W5_review_*.md` / `W5R2_review_*.md`。
 - 🔴 未 push。
+
+## Audio replacement pass (2026-12-19, games_audio)
+
+Procedural chiptune synth replaced with real CC0/OGA assets (commits `5743c73` + `65124c3`, not pushed):
+- **BGM**: 9 mood tracks (OGG 45s mono q:a3) streamed via A/B crossfade in Music.gd; headless no-op preserved.
+- **SFX**: 5 Kenney CC0 (jump/land/coin/fall/finish); Audio.gd loads `res://audio/sfx/*.ogg`, API unchanged.
+- **Credits**: CREDITS.md records 9 BGM + 5 SFX with per-track URL + license + download date (9/9 traceable; ethereal/soaring/neon_rush live-verified against OGA source pages).
+- **Tests**: tools/audio_assets_test.tscn 8/8 PASS. APK 27.03 -> 29.37 MB (+2.34 MB, within +3 MB budget).
