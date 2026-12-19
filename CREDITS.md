@@ -10,17 +10,22 @@ Nine looping tracks, one per level mood, from OpenGameArt.org. Six are by
 **HaelDB (Brandon Morris / Augmentality)** (dual-licensed OGA-BY 3.0 + CC0);
 three are CC0 by Eponasoft / mrpoly (see Attribution below).
 
-| Track (file) | Source | License |
-|---|---|---|
-| meadow.ogg | https://opengameart.org/content/lost-in-the-meadows | OGA-BY 3.0 + CC0 |
-| desert_groove.ogg | https://opengameart.org/content/egyptian-meditation-music | OGA-BY 3.0 + CC0 |
-| driving.ogg | https://opengameart.org/content/running-from-something | OGA-BY 3.0 + CC0 |
-| frost.ogg | https://opengameart.org/content/cold-silence | CC0 |
-| ethereal.ogg | https://opengameart.org/content/space-music | CC0 |
-| mysterious.ogg | https://opengameart.org/content/creepy-forest-f | OGA-BY 3.0 + CC0 |
-| soaring.ogg | https://opengameart.org/content/orchestra-loop | OGA-BY 3.0 + CC0 |
-| neon_rush.ogg | https://opengameart.org/content/life-corrupted-binary | OGA-BY 3.0 + CC0 |
-| orbital_drift.ogg | https://opengameart.org/content/global-resonance | CC0 |
+| Track (file) | Source | License | Downloaded |
+|---|---|---|---|
+| meadow.ogg | https://opengameart.org/content/lost-in-the-meadows | OGA-BY 3.0 + CC0 | 2026-12-19 |
+| desert_groove.ogg | https://opengameart.org/content/egyptian-meditation-music | OGA-BY 3.0 + CC0 | 2026-12-19 |
+| driving.ogg | https://opengameart.org/content/running-from-something | OGA-BY 3.0 + CC0 | 2026-12-19 |
+| frost.ogg | https://opengameart.org/content/cold-silence | CC0 | 2026-12-19 |
+| ethereal.ogg | https://opengameart.org/content/space-music | CC0 | 2026-12-19 |
+| mysterious.ogg | https://opengameart.org/content/creepy-forest-f | OGA-BY 3.0 + CC0 | 2026-12-19 |
+| soaring.ogg | https://opengameart.org/content/orchestra-loop | OGA-BY 3.0 + CC0 | 2026-12-19 |
+| neon_rush.ogg | https://opengameart.org/content/life-corrupted-binary | OGA-BY 3.0 + CC0 | 2026-12-19 |
+| orbital_drift.ogg | https://opengameart.org/content/global-resonance | CC0 | 2026-12-19 |
+
+Licenses verified against the live OpenGameArt pages on 2026-12-19 (all six
+HaelDB tracks show "License(s): OGA-BY 3.0 CC0"; the three CC0 tracks show
+"License(s): CC0"). Download provenance (source URL, license, date) is
+recorded per track in the asset manifest used for the trim/convert step.
 
 Tracks trimmed to 45 s, mono 44.1 kHz, Ogg Vorbis (ffmpeg `-q:a 3`) for the
 mobile size budget. Loop points may have a minor click (accepted).
