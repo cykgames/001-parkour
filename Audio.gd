@@ -1,8 +1,7 @@
 extends Node
-## SFX pool only. BGM is handled by the Music autoload (seven procedural
-## tracks, no asset files). The old res://audio/bgm.wav single-loop was removed
-## in the W2 music rework -- that file no longer exists, so this script must
-## never reference it.
+## SFX pool only. BGM is handled by the Music autoload (nine CC0/OGA-BY OGG
+## tracks under res://audio/bgm/). SFX are OGG assets under res://audio/sfx/
+## (Kenney CC0). See CREDITS.md and docs/AUDIO_PIPELINE.md for sources.
 
 var _players := {}
 var _enabled := true
@@ -12,8 +11,13 @@ var _music: Node = null
 func _ready() -> void:
 	_enabled = DisplayServer.get_name() != "headless"
 	for key in ["jump", "land", "coin", "fall", "finish"]:
+		var path := "res://audio/sfx/%s.ogg" % key
+		# Headless-safe: a missing asset degrades to a silent slot, never a crash.
+		if not ResourceLoader.exists(path):
+			push_warning("Audio: missing SFX '%s'." % path)
+			continue
 		var p := AudioStreamPlayer.new()
-		p.stream = load("res://audio/%s.wav" % key)
+		p.stream = load(path)
 		p.volume_db = -15.0  # user 2026-11-20: too loud; -10dB ~= half loudness
 		add_child(p)
 		_players[key] = p
