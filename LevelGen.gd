@@ -19,6 +19,8 @@ extends Node3D
 ## fog / ambient / sky / sun. Materials are cached per colour (shared, mobile-cheap);
 ## far backdrop props cast no shadows. Deterministic (seeded RNG per level).
 
+const GlowFx = preload("res://fx/glow_fx.gd")
+
 const VOXEL := 1.0
 const CHUNK := 16.0
 const TOP_Y := 0.0
@@ -419,6 +421,15 @@ func _mat(col: Color, rough := 0.9, emis := Color(0, 0, 0), emis_on := false) ->
 	if emis_on:
 		m.emission_enabled = true
 		m.emission = emis
+	else:
+		# VFX: mottled albedo + bump on movers / crumble tiles / misc boxes so
+		# they read as textured surfaces, not flat cards. Boxes carry UV0, so
+		# pre-setting albedo maps the texture per face; world-triplanar is
+		# reserved for the UV-less terrain mesh (uv1_triplanar costs build
+		# time per material). Emissive materials are skipped (bloom handles
+		# those). No rim: it washes the flat voxel colours out.
+		m.albedo_texture = GlowFx.detail_texture()
+		GlowFx.decorate(m, 0.5, 0.0, 0.25)
 	_mat_cache[key] = m
 	return m
 
@@ -466,6 +477,11 @@ func _flush_props() -> void:
 		if bool(first["eo"]):
 			mat.emission_enabled = true
 			mat.emission = first["e"]
+		else:
+			# VFX: mottled albedo + bump on the batched prop groups (boxes carry
+			# UV0; one decorate per group material -- material count unchanged).
+			mat.albedo_texture = GlowFx.detail_texture()
+			GlowFx.decorate(mat, 0.5, 0.0, 0.25)
 		mmi.material_override = mat
 		if bool(first["ns"]):
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1460,11 +1476,12 @@ func _build_single_mesh(key: Vector2i, quads: Array) -> void:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
+	var uvs := PackedVector2Array()
 	for q in quads:
 		if q.has("side"):
-			_emit_sides(verts, normals, colors, q["box_min"], q["box_size"], q["gold"])
+			_emit_sides(verts, normals, colors, uvs, q["box_min"], q["box_size"], q["gold"])
 		else:
-			_emit_top(verts, normals, colors, q["x0"], q["z0"], q["gold"])
+			_emit_top(verts, normals, colors, uvs, q["x0"], q["z0"], q["gold"])
 	if verts.is_empty():
 		return
 	var arrays := []
@@ -1472,6 +1489,7 @@ func _build_single_mesh(key: Vector2i, quads: Array) -> void:
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	# W2 perf: share ONE terrain material across every chunk mesh of the level
@@ -1480,6 +1498,11 @@ func _build_single_mesh(key: Vector2i, quads: Array) -> void:
 		_terrain_mat = StandardMaterial3D.new()
 		_terrain_mat.vertex_color_use_as_albedo = true
 		_terrain_mat.roughness = 0.9
+		# VFX: world-space mottling + bump. The mesher now emits planar world
+		# UVs, so the texture maps without uv1_triplanar (which costs ~1 ms of
+		# build time per material). No rim on the floor.
+		_terrain_mat.albedo_texture = GlowFx.detail_texture()
+		GlowFx.decorate(_terrain_mat, 0.35, 0.0, 0.45)
 	mesh.surface_set_material(0, _terrain_mat)
 	var mi := MeshInstance3D.new()
 	mi.name = "Chunk_%d_%d" % [key.x, key.y]
@@ -1495,7 +1518,7 @@ func _voxel_jitter(x: int, z: int) -> float:
 	return (float(h % 97) / 97.0 - 0.5) * 0.07
 
 
-func _emit_top(verts: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, x0: float, z0: float, gold: bool) -> void:
+func _emit_top(verts: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, uvs: PackedVector2Array, x0: float, z0: float, gold: bool) -> void:
 	var y := TOP_Y
 	var c := Color(1.0, 0.8, 0.2) if gold else _col_grass
 	c = c.lightened(_voxel_jitter(int(x0), int(z0)))
@@ -1505,12 +1528,16 @@ func _emit_top(verts: PackedVector3Array, normals: PackedVector3Array, colors: P
 	var d := Vector3(x0, y, z0 + VOXEL)
 	var n := Vector3.UP
 	verts.append_array([a, b, cc, a, cc, d])
+	# VFX: world-XZ UVs so the mottle texture tiles 1 m per repeat without
+	# uv1_triplanar (triplanar costs ~1 ms of build time per material).
+	uvs.append_array([Vector2(x0, z0), Vector2(x0 + VOXEL, z0), Vector2(x0 + VOXEL, z0 + VOXEL),
+			Vector2(x0, z0), Vector2(x0 + VOXEL, z0 + VOXEL), Vector2(x0, z0 + VOXEL)])
 	for i in range(6):
 		normals.append(n)
 		colors.append(c)
 
 
-func _emit_sides(verts: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, mn: Vector3, sz: Vector3, gold: bool) -> void:
+func _emit_sides(verts: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, uvs: PackedVector2Array, mn: Vector3, sz: Vector3, gold: bool) -> void:
 	var c := Color(1.0, 0.8, 0.2) if gold else _col_dirt
 	c = c.lightened(_voxel_jitter(int(mn.x), int(mn.z)))
 	var y0 := mn.y
@@ -1524,18 +1551,28 @@ func _emit_sides(verts: PackedVector3Array, normals: PackedVector3Array, colors:
 	var ym := y0 + (y1 - y0) * 0.7
 	var c_trim := c.lightened(0.10)
 	var c_base := c.darkened(0.12)
-	_quads(verts, normals, colors, [Vector3(x0, y0, z1), Vector3(x0, y0, z0), Vector3(x0, ym, z0), Vector3(x0, ym, z1)], Vector3.LEFT, c_base)
-	_quads(verts, normals, colors, [Vector3(x0, ym, z1), Vector3(x0, ym, z0), Vector3(x0, y1, z0), Vector3(x0, y1, z1)], Vector3.LEFT, c_trim)
-	_quads(verts, normals, colors, [Vector3(x1, y0, z0), Vector3(x1, y0, z1), Vector3(x1, ym, z1), Vector3(x1, ym, z0)], Vector3.RIGHT, c_base)
-	_quads(verts, normals, colors, [Vector3(x1, ym, z0), Vector3(x1, ym, z1), Vector3(x1, y1, z1), Vector3(x1, y1, z0)], Vector3.RIGHT, c_trim)
-	_quads(verts, normals, colors, [Vector3(x1, y0, z1), Vector3(x0, y0, z1), Vector3(x0, ym, z1), Vector3(x1, ym, z1)], Vector3.BACK, c_base)
-	_quads(verts, normals, colors, [Vector3(x1, ym, z1), Vector3(x0, ym, z1), Vector3(x0, y1, z1), Vector3(x1, y1, z1)], Vector3.BACK, c_trim)
-	_quads(verts, normals, colors, [Vector3(x0, y0, z0), Vector3(x1, y0, z0), Vector3(x1, ym, z0), Vector3(x0, ym, z0)], Vector3.FORWARD, c_base)
-	_quads(verts, normals, colors, [Vector3(x0, ym, z0), Vector3(x1, ym, z0), Vector3(x1, y1, z0), Vector3(x0, y1, z0)], Vector3.FORWARD, c_trim)
+	_quads(verts, normals, colors, uvs, [Vector3(x0, y0, z1), Vector3(x0, y0, z0), Vector3(x0, ym, z0), Vector3(x0, ym, z1)], Vector3.LEFT, c_base)
+	_quads(verts, normals, colors, uvs, [Vector3(x0, ym, z1), Vector3(x0, ym, z0), Vector3(x0, y1, z0), Vector3(x0, y1, z1)], Vector3.LEFT, c_trim)
+	_quads(verts, normals, colors, uvs, [Vector3(x1, y0, z0), Vector3(x1, y0, z1), Vector3(x1, ym, z1), Vector3(x1, ym, z0)], Vector3.RIGHT, c_base)
+	_quads(verts, normals, colors, uvs, [Vector3(x1, ym, z0), Vector3(x1, ym, z1), Vector3(x1, y1, z1), Vector3(x1, y1, z0)], Vector3.RIGHT, c_trim)
+	_quads(verts, normals, colors, uvs, [Vector3(x1, y0, z1), Vector3(x0, y0, z1), Vector3(x0, ym, z1), Vector3(x1, ym, z1)], Vector3.BACK, c_base)
+	_quads(verts, normals, colors, uvs, [Vector3(x1, ym, z1), Vector3(x0, ym, z1), Vector3(x0, y1, z1), Vector3(x1, y1, z1)], Vector3.BACK, c_trim)
+	_quads(verts, normals, colors, uvs, [Vector3(x0, y0, z0), Vector3(x1, y0, z0), Vector3(x1, ym, z0), Vector3(x0, ym, z0)], Vector3.FORWARD, c_base)
+	_quads(verts, normals, colors, uvs, [Vector3(x0, ym, z0), Vector3(x1, ym, z0), Vector3(x1, y1, z0), Vector3(x0, y1, z0)], Vector3.FORWARD, c_trim)
 
 
-func _quads(verts: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, corners: Array, n: Vector3, c: Color) -> void:
+func _quads(verts: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, uvs: PackedVector2Array, corners: Array, n: Vector3, c: Color) -> void:
 	verts.append_array([corners[0], corners[1], corners[2], corners[0], corners[2], corners[3]])
+	# VFX: planar UVs from the face normal (X faces -> z/y, Z faces -> x/y,
+	# Y faces -> x/z) so the mottle texture tiles in world metres.
+	for p in [corners[0], corners[1], corners[2], corners[0], corners[2], corners[3]]:
+		var pv: Vector3 = p
+		if absf(n.x) > 0.5:
+			uvs.append(Vector2(pv.z, pv.y))
+		elif absf(n.z) > 0.5:
+			uvs.append(Vector2(pv.x, pv.y))
+		else:
+			uvs.append(Vector2(pv.x, pv.z))
 	for i in range(6):
 		normals.append(n)
 		colors.append(c)
@@ -1954,9 +1991,13 @@ func _build_gusts() -> void:
 		wind.gravity = Vector3(0, 0, 0)
 		wind.initial_velocity_min = 6.0
 		wind.initial_velocity_max = 9.0
-		wind.scale_amount_min = 0.04
-		wind.scale_amount_max = 0.09
+		# VFX: soft additive wind wisps instead of hard boxes (scale ~2x the
+		# old box sizes; amount unchanged).
+		wind.scale_amount_min = 0.08
+		wind.scale_amount_max = 0.18
 		wind.color = Color(0.78, 0.90, 1.0, 0.55)
+		wind.mesh = GlowFx.quad_mesh()
+		wind.material_override = GlowFx.particle3d_mat(Color(0.78, 0.90, 1.0))
 		area.add_child(wind)
 
 
@@ -2093,6 +2134,10 @@ func _build_finish_gate() -> void:
 		pillar.material_override = _mat(Color(1.0, 0.8, 0.2), 0.5, Color(0.4, 0.3, 0.05), true)
 		pillar.position = Vector3(px, TOP_Y + 2.0, goal_z)
 		add_child(pillar)
+		# VFX: soft additive halo on each goal pillar top (hero emitter; the
+		# post-pass bloom picks these up). Shared quad mesh + material.
+		add_child(GlowFx.halo3d(Vector3(px, TOP_Y + 4.1, goal_z),
+				Color(1.0, 0.85, 0.35, 0.8), 1.7))
 	# Banner strip between the pillars (visual accent, emissive gold).
 	_prop_box(0, TOP_Y + 3.7, goal_z, Vector3(6.6, 0.35, 0.25), Color(1.0, 0.8, 0.2), 0.5,
 			Color(0.5, 0.38, 0.05), true)
@@ -2159,8 +2204,10 @@ func _build_ambient_particles() -> void:
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	p.position = Vector3(0, 2.0, mid_z)
 	p.emission_box_extents = Vector3(7.0, 2.2, half_len)
-	p.scale_amount_min = 0.05
-	p.scale_amount_max = 0.11
+	# VFX: soft round motes instead of hard cubes (sprite rim is transparent,
+	# so scales are ~2x the old box sizes; particle `amount` unchanged).
+	p.scale_amount_min = 0.11
+	p.scale_amount_max = 0.24
 	var col := Color(1, 1, 1)
 	var emis := Color(0, 0, 0)
 	match theme:
@@ -2201,8 +2248,8 @@ func _build_ambient_particles() -> void:
 			p.spread = 50.0
 			p.initial_velocity_min = 0.1
 			p.initial_velocity_max = 0.3
-			p.scale_amount_min = 0.10
-			p.scale_amount_max = 0.20
+			p.scale_amount_min = 0.20
+			p.scale_amount_max = 0.40
 		"mushroom":
 			col = Color(0.95, 0.6, 0.7)  # drifting spores
 			p.gravity = Vector3(0, 0.06, 0)
@@ -2240,8 +2287,8 @@ func _build_ambient_particles() -> void:
 			p.spread = 40.0
 			p.initial_velocity_min = 0.1
 			p.initial_velocity_max = 0.3
-			p.scale_amount_min = 0.08
-			p.scale_amount_max = 0.16
+			p.scale_amount_min = 0.16
+			p.scale_amount_max = 0.32
 		"cyber":
 			col = Color(0.4, 0.9, 1.0)  # neon-lit drizzle sparkle (emissive)
 			emis = Color(0.1, 0.4, 0.5)
@@ -2259,10 +2306,14 @@ func _build_ambient_particles() -> void:
 			p.initial_velocity_max = 0.12
 		_:
 			return
-	var bm := BoxMesh.new()
-	bm.size = Vector3(1, 1, 1)
-	p.mesh = bm
-	p.material_override = _mat(col, 0.6, emis, emis != Color(0, 0, 0))
+	# VFX: soft round glow/dust sprites instead of hard unit cubes. Emissive
+	# themes get additive glow motes; the rest get alpha-blended soft dust.
+	# Shared mesh + cached material; particle `amount` unchanged.
+	p.mesh = GlowFx.quad_mesh()
+	if emis != Color(0, 0, 0):
+		p.material_override = GlowFx.particle3d_mat(col)
+	else:
+		p.material_override = GlowFx.dust3d_mat(col)
 	# Keep the culling box in sync with the (large) emission volume.
 	p.visibility_aabb = AABB(Vector3(-8, -4, -half_len - 2.0),
 			Vector3(16, 10, 2.0 * half_len + 4.0))

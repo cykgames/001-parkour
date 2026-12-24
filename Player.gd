@@ -11,6 +11,8 @@ const COYOTE_TIME := 0.12
 const JUMP_BUFFER := 0.12
 const KILL_Y := -12.0
 
+const GlowFx = preload("res://fx/glow_fx.gd")
+
 signal jumped
 signal landed
 signal fell
@@ -69,6 +71,9 @@ func _box(size: Vector3, color: Color, pos: Vector3) -> MeshInstance3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.roughness = 0.85
+	# VFX: fine grain + bump so the block figure reads as a character instead
+	# of flat colour cubes. NO rim on characters (washes colours out).
+	GlowFx.decorate(mat, 1.2, 0.0, 0.25)
 	mi.material_override = mat
 	return mi
 
@@ -122,15 +127,11 @@ func _build_dust() -> void:
 	_dust.initial_velocity_min = 1.2
 	_dust.initial_velocity_max = 2.6
 	_dust.gravity = Vector3(0, -3, 0)
-	_dust.scale_amount_min = 0.08
-	_dust.scale_amount_max = 0.16
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.12, 0.12, 0.12)
-	_dust.mesh = bm
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.55, 0.45, 0.30)
-	mat.vertex_color_use_as_albedo = false
-	_dust.material_override = mat
+	# VFX: soft round dust puffs instead of hard cubes (scale ~2x; amount same).
+	_dust.scale_amount_min = 0.16
+	_dust.scale_amount_max = 0.30
+	_dust.mesh = GlowFx.quad_mesh()
+	_dust.material_override = GlowFx.dust3d_mat(Color(0.55, 0.45, 0.30))
 	add_child(_dust)
 
 

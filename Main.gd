@@ -2,6 +2,8 @@ extends Node3D
 ## Root orchestrator: wires level/player/HUD/camera/audio, finish flow,
 ## star rating, records, next-level progression, coin burst particles.
 
+const GlowFx = preload("res://fx/glow_fx.gd")
+
 var _fx_pool: Array = []
 var _fx_idx := 0
 var _land_dust: CPUParticles3D
@@ -43,16 +45,12 @@ func _build_fx_pool() -> void:
 		p.initial_velocity_min = 2.0
 		p.initial_velocity_max = 4.0
 		p.gravity = Vector3(0, -4, 0)
-		p.scale_amount_min = 0.06
-		p.scale_amount_max = 0.12
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.1, 0.1, 0.1)
-		p.mesh = bm
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(1.0, 0.85, 0.2)
-		mat.emission_enabled = true
-		mat.emission = Color(0.6, 0.45, 0.05)
-		p.material_override = mat
+		# VFX: soft additive glow sparks instead of hard cubes (scale ~2.5x;
+		# amount unchanged; shared mesh + cached material across the pool).
+		p.scale_amount_min = 0.16
+		p.scale_amount_max = 0.30
+		p.mesh = GlowFx.quad_mesh()
+		p.material_override = GlowFx.particle3d_mat(Color(1.0, 0.82, 0.3))
 		_fx_pool.append(p)
 		add_child(p)
 
@@ -72,15 +70,11 @@ func _build_land_dust() -> void:
 	_land_dust.initial_velocity_min = 0.6
 	_land_dust.initial_velocity_max = 1.4
 	_land_dust.gravity = Vector3(0, -3.0, 0)
-	_land_dust.scale_amount_min = 0.05
-	_land_dust.scale_amount_max = 0.12
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.1, 0.1, 0.1)
-	_land_dust.mesh = bm
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.75, 0.72, 0.66)
-	mat.roughness = 1.0
-	_land_dust.material_override = mat
+	# VFX: soft round dust instead of hard cubes (scale ~2x; amount unchanged).
+	_land_dust.scale_amount_min = 0.10
+	_land_dust.scale_amount_max = 0.24
+	_land_dust.mesh = GlowFx.quad_mesh()
+	_land_dust.material_override = GlowFx.dust3d_mat(Color(0.75, 0.72, 0.66))
 	add_child(_land_dust)
 
 
@@ -122,6 +116,7 @@ func _on_fell() -> void:
 	cam.add_trauma(0.5)
 	cam.snap()
 	hud.flash_red()
+	VisualFx.flash(Color(1.0, 0.35, 0.3), 0.35, 5.0)
 	_vibrate(80)
 
 
@@ -155,6 +150,7 @@ func _on_finished(t: float) -> void:
 	var is_last := Game.level_index >= Game.LEVEL_COUNT - 1
 	hud.show_finish(stars, t, pcoins, pfalls, best, is_last, improved)
 	audio.play("finish")
+	VisualFx.flash(Color(1.0, 0.85, 0.4), 0.3, 4.0)
 	_vibrate(40)
 	if Game.headless:
 		print("FINAL level=", Game.level_index, " name=", level.cfg["name"], " time=", snappedf(t, 0.01), " falls=", pfalls, " coins=", pcoins, "/", total, " stars=", stars)
