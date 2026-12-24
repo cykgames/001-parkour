@@ -283,7 +283,19 @@ var _mat_cache: Dictionary = {}
 ## instead of one MeshInstance3D + BoxMesh each. Across the 17 levels this cuts
 ## unique meshes ~4676 -> <1000 and nodes ~6199 -> <3500 (see w2_polish_test).
 var _prop_specs: Array = []
+## VFX pass 2: batched rounded primitives (sphere foliage / rocks / clouds,
+## cone pine tiers / grass tufts) + batched contact-shadow quads. Same
+## MultiMesh batching scheme as _prop_specs: one shared unit mesh + one
+## material per (roughness bucket, shadow) group, per-instance colour.
+var _blob_specs: Array = []
+var _cone_specs: Array = []
+var _shadow_specs: Array = []
 var _unit_box: BoxMesh
+## VFX pass 2: unit sphere/cone meshes are STATIC (shared across every level
+## build in the process) -- one generation cost total, and the unique-mesh
+## counter sees a single entry instead of one per level.
+static var _unit_sphere: SphereMesh = null
+static var _unit_cone: CylinderMesh = null
 var _terrain_mat: StandardMaterial3D
 var _coin_mesh: CylinderMesh
 
@@ -314,6 +326,8 @@ func _ready() -> void:
 	# W2 perf: batch every collected prop spec into MultiMesh groups (must run
 	# after all _prop_box callers above).
 	_flush_props()
+	# VFX pass 2: batch rounded primitives + contact shadows (same rule).
+	_flush_round_props()
 
 
 func _box(x: float, zmin: float, w: float, length: float, gold: bool) -> Dictionary:
@@ -495,6 +509,108 @@ func _flush_props() -> void:
 	_prop_specs.clear()
 
 
+## VFX pass 2: collect a rounded (sphere) primitive spec -- foliage blobs,
+## boulders, clouds, shoe/hand ellipsoids. Batched like _prop_box.
+func _prop_blob(x: float, y: float, z: float, size: Vector3, col: Color,
+		rough := 0.92, no_shadow := false, rot := 0.0) -> void:
+	_blob_specs.append({"p": Vector3(x, y, z), "s": size, "c": col,
+			"r": rough, "ns": no_shadow, "rot": rot})
+
+
+## VFX pass 2: collect a cone spec -- pine tiers, grass tufts, spires.
+func _prop_cone(x: float, y: float, z: float, size: Vector3, col: Color,
+		rough := 0.92, no_shadow := false) -> void:
+	_cone_specs.append({"p": Vector3(x, y, z), "s": size, "c": col,
+			"r": rough, "ns": no_shadow})
+
+
+## VFX pass 2: soft contact-shadow quad under a prop (grounding cue). All
+## shadows share ONE MultiMesh + the cached GlowFx shadow material.
+func _prop_shadow(x: float, z: float, size: float) -> void:
+	_shadow_specs.append({"p": Vector3(x, TOP_Y + 0.02, z), "s": size})
+
+
+## Flush sphere / cone / shadow specs into MultiMesh groups (same scheme as
+## _flush_props: one shared unit mesh + one material per group).
+func _flush_round_props() -> void:
+	if _unit_sphere == null:
+		_unit_sphere = SphereMesh.new()
+		_unit_sphere.radius = 0.5
+		_unit_sphere.height = 1.0
+		_unit_sphere.radial_segments = 10
+		_unit_sphere.rings = 6
+	if _unit_cone == null:
+		# Godot 4 has no ConeMesh primitive: a cylinder with top_radius 0 IS
+		# a cone (same shared-unit-mesh batching as the sphere group).
+		_unit_cone = CylinderMesh.new()
+		_unit_cone.top_radius = 0.0
+		_unit_cone.bottom_radius = 0.5
+		_unit_cone.height = 1.0
+		_unit_cone.radial_segments = 8
+	var gi := 100
+	for group in [["blob", _blob_specs, _unit_sphere], ["cone", _cone_specs, _unit_cone]]:
+		var specs: Array = group[1]
+		if specs.is_empty():
+			continue
+		var unit: Mesh = group[2]
+		var groups := {}
+		for spec in specs:
+			var rb := snappedf(float(spec["r"]), 0.25)
+			var key := "%.2f_%s" % [rb, spec["ns"]]
+			if not groups.has(key):
+				groups[key] = []
+			(groups[key] as Array).append(spec)
+		for key in groups:
+			var gspecs: Array = groups[key]
+			var first: Dictionary = gspecs[0]
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true
+			mm.instance_count = gspecs.size()
+			mm.mesh = unit
+			var mmi := MultiMeshInstance3D.new()
+			mmi.name = "PropsRound_%d" % gi
+			gi += 1
+			var mat := StandardMaterial3D.new()
+			mat.vertex_color_use_as_albedo = true
+			mat.roughness = snappedf(float(first["r"]), 0.25)
+			# Same mottled albedo + bump as the box prop groups (one material
+			# per group; UV0 on spheres/cones maps the grain per face).
+			mat.albedo_texture = GlowFx.detail_texture()
+			GlowFx.decorate(mat, 0.5, 0.0, 0.25)
+			mmi.material_override = mat
+			if bool(first["ns"]):
+				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			for i in gspecs.size():
+				var s: Dictionary = gspecs[i]
+				var basis := Basis.from_scale(s["s"])
+				if s.has("rot") and float(s["rot"]) != 0.0:
+					basis = basis.rotated(Vector3.UP, float(s["rot"]))
+				mm.set_instance_transform(i, Transform3D(basis, s["p"]))
+				mm.set_instance_color(i, s["c"])
+			mmi.multimesh = mm
+			add_child(mmi)
+		specs.clear()
+	# Contact shadows: one horizontal MultiMesh, shared shadow material.
+	if not _shadow_specs.is_empty():
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.instance_count = _shadow_specs.size()
+		mm.mesh = GlowFx.quad_mesh()
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "PropsShadow"
+		mmi.material_override = GlowFx.shadow_mat(0.38)
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var flat := Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0))
+		for i in _shadow_specs.size():
+			var sp: Dictionary = _shadow_specs[i]
+			var sz: float = sp["s"]
+			mm.set_instance_transform(i, Transform3D(flat.scaled(Vector3(sz, sz, 1.0)), sp["p"]))
+		mmi.multimesh = mm
+		add_child(mmi)
+		_shadow_specs.clear()
+
+
 ## Theme props flanking the course. Purely visual: MeshInstance3D only, no
 ## collision. Props are placed at |x| in [4.6, 7.6]; a few wide canopies can reach
 ## into [-4, 4] but never onto the course (|x| <= 2.5), so they cannot block the
@@ -510,6 +626,7 @@ func _build_decorations() -> void:
 	var theme: String = cfg.get("decor", cfg["name"])
 	var stone: Color = cfg["stone"]
 	var z := z_top - 6.0
+	var tuft_themes := ["grass", "mountain", "bamboo", "mushroom", "frost", "icy", "desert", "mirror", "aurora", "ruins"]
 	while z > goal_z - 4.0:
 		for side in [-1.0, 1.0]:
 			if rng.randf() < 0.78:
@@ -519,8 +636,30 @@ func _build_decorations() -> void:
 				var iw := rng.randf_range(2.4, 3.2)
 				var id := rng.randf_range(2.4, 3.2)
 				_prop_box(px, TOP_Y - 0.35, pz, Vector3(iw, 0.7, id), stone.darkened(0.32), 0.98)
+				# VFX pass 2: themed ground cap on the island (grass-top vs
+				# earthy-side read; colour comes from the level palette).
+				_prop_box(px, TOP_Y + 0.03, pz, Vector3(iw * 0.96, 0.14, id * 0.96), cfg["grass"], 0.95)
+				# VFX pass 2: grass tufts (shared cone mesh; organic themes
+				# only, capped 2 per island).
+				if tuft_themes.has(theme) and rng.randf() < 0.7:
+					for k in 2:
+						_prop_cone(px + rng.randf_range(-iw * 0.35, iw * 0.35), TOP_Y + 0.22,
+								pz + rng.randf_range(-id * 0.35, id * 0.35),
+								Vector3(0.14, 0.34, 0.14), cfg["grass"].lightened(0.10), 0.95)
 				_spawn_prop(theme, px, pz, rng)
 		z -= rng.randf_range(5.0, 9.0)
+	# VFX pass 2: a few soft clouds for outdoor themes (batched spheres,
+	# no shadows; fog softens them into the sky gradient).
+	var cloud_themes := ["grass", "sky", "mountain", "frost", "icy", "desert", "mushroom", "bamboo"]
+	if cloud_themes.has(theme):
+		for k in 3:
+			var cx := rng.randf_range(-18.0, 18.0)
+			var cz := rng.randf_range(goal_z - 10.0, z_top)
+			var cy := rng.randf_range(9.0, 14.0)
+			var cw := rng.randf_range(2.5, 4.5)
+			_prop_blob(cx, cy, cz, Vector3(cw, cw * 0.45, cw * 0.7), Color(1, 1, 1), 1.0, true)
+			_prop_blob(cx + cw * 0.4, cy - 0.2, cz + 0.3, Vector3(cw * 0.6, cw * 0.3, cw * 0.5),
+					Color(0.96, 0.97, 1.0), 1.0, true)
 
 
 func _spawn_prop(theme: String, x: float, z: float, rng: RandomNumberGenerator) -> void:
@@ -701,11 +840,19 @@ func _spawn_prop(theme: String, x: float, z: float, rng: RandomNumberGenerator) 
 # --- prop builders (low-poly boxes, base sits on TOP_Y = island top) ---
 
 func _tree(x: float, z: float, rng: RandomNumberGenerator) -> void:
-	var h := rng.randf_range(2.0, 3.4)
-	_prop_box(x, TOP_Y + h / 2.0, z, Vector3(0.4, h, 0.4), cfg["dirt"], 0.95)
-	for k in 2:
-		var s := 1.9 - k * 0.6
-		_prop_box(x, TOP_Y + h + 0.3 + k * 0.8, z, Vector3(s, 0.9, s), cfg["grass"])
+	# VFX pass 2: tapered trunk + 3 overlapping foliage spheres in varied
+	# greens (layered canopy reads dimensional; boxes read as flat cubes).
+	var h := rng.randf_range(2.2, 3.6)
+	var trunk: Color = cfg["dirt"].darkened(0.10)
+	_prop_box(x, TOP_Y + h * 0.28, z, Vector3(0.44, h * 0.56, 0.44), trunk, 0.95)
+	_prop_box(x, TOP_Y + h * 0.78, z, Vector3(0.30, h * 0.48, 0.30), trunk.lightened(0.06), 0.95)
+	var g: Color = cfg["grass"]
+	_prop_blob(x, TOP_Y + h + 0.45, z, Vector3(2.0, 1.55, 2.0), g.darkened(0.14), 0.92)
+	_prop_blob(x + rng.randf_range(-0.35, 0.35), TOP_Y + h + 1.15, z + rng.randf_range(-0.35, 0.35),
+			Vector3(1.5, 1.25, 1.5), g, 0.92, false, rng.randf_range(0.0, TAU))
+	_prop_blob(x + rng.randf_range(-0.2, 0.2), TOP_Y + h + 1.80, z + rng.randf_range(-0.2, 0.2),
+			Vector3(0.95, 0.85, 0.95), g.lightened(0.14), 0.92)
+	_prop_shadow(x, z, 2.8)
 
 
 func _cactus(x: float, z: float, rng: RandomNumberGenerator) -> void:
@@ -714,11 +861,23 @@ func _cactus(x: float, z: float, rng: RandomNumberGenerator) -> void:
 	_prop_box(x, TOP_Y + h / 2.0, z, Vector3(0.5, h, 0.5), g)
 	_prop_box(x + 0.5, TOP_Y + h * 0.6, z, Vector3(0.6, 0.35, 0.35), g)
 	_prop_box(x + 0.75, TOP_Y + h * 0.6 + 0.4, z, Vector3(0.35, 0.8, 0.35), g)
+	# VFX pass 2: rounded caps so the arms/trunk do not end in flat cubes.
+	_prop_blob(x, TOP_Y + h + 0.05, z, Vector3(0.5, 0.3, 0.5), g.lightened(0.08), 0.9)
+	_prop_blob(x + 0.75, TOP_Y + h * 0.6 + 0.82, z, Vector3(0.35, 0.22, 0.35), g.lightened(0.08), 0.9)
+	_prop_shadow(x, z, 1.4)
 
 
 func _rock(x: float, z: float, rng: RandomNumberGenerator, col: Color) -> void:
+	# VFX pass 2: rounded boulder cluster (squashed spheres, random yaw)
+	# instead of a single box.
 	var s := rng.randf_range(0.8, 1.8)
-	_prop_box(x, TOP_Y + s * 0.35, z, Vector3(s, s * 0.7, s * 0.9), col.darkened(rng.randf_range(0.0, 0.15)), 0.98)
+	var c := col.darkened(rng.randf_range(0.0, 0.15))
+	_prop_blob(x, TOP_Y + s * 0.26, z, Vector3(s, s * 0.55, s * 0.85), c, 0.98, false, rng.randf_range(0.0, TAU))
+	if rng.randf() < 0.65:
+		var s2 := s * rng.randf_range(0.35, 0.55)
+		_prop_blob(x + rng.randf_range(-0.6, 0.6), TOP_Y + s2 * 0.22, z + rng.randf_range(-0.6, 0.6),
+				Vector3(s2, s2 * 0.6, s2 * 0.9), c.lightened(0.06), 0.98, false, rng.randf_range(0.0, TAU))
+	_prop_shadow(x, z, s * 1.6)
 
 
 func _ice_crystal(x: float, z: float, rng: RandomNumberGenerator) -> void:
@@ -737,11 +896,14 @@ func _ice_spire(x: float, z: float, rng: RandomNumberGenerator) -> void:
 
 
 func _pine(x: float, z: float, rng: RandomNumberGenerator) -> void:
-	var h := rng.randf_range(2.2, 3.6)
+	# VFX pass 2: cone tiers instead of stacked boxes (classic conifer read).
+	var h := rng.randf_range(2.4, 3.8)
 	_prop_box(x, TOP_Y + h * 0.3, z, Vector3(0.3, h * 0.6, 0.3), Color(0.35, 0.25, 0.16), 0.95)
+	var g := Color(0.18, 0.42, 0.28)
 	for k in 3:
-		var s := 1.5 - k * 0.4
-		_prop_box(x, TOP_Y + h * 0.6 + k * 0.7, z, Vector3(s, 0.7, s), Color(0.18, 0.42, 0.28))
+		var s := 1.6 - k * 0.42
+		_prop_cone(x, TOP_Y + h * 0.55 + k * 0.62, z, Vector3(s, 0.95, s), g.darkened(k * 0.05), 0.92)
+	_prop_shadow(x, z, 2.0)
 
 
 func _dune(x: float, z: float, rng: RandomNumberGenerator) -> void:
@@ -2163,6 +2325,9 @@ func _build_light() -> void:
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
 	sky_mat.sky_top_color = cfg["sky_top"]
+	# VFX pass 2: themed horizon band (the engine default horizon read as a
+	# flat pale wash under the fog).
+	sky_mat.sky_horizon_color = cfg["sky_horizon"]
 	sky_mat.ground_horizon_color = cfg["sky_horizon"]
 	sky_mat.ground_bottom_color = cfg["sky_horizon"].darkened(0.55)
 	sky_mat.sun_angle_max = 30.0

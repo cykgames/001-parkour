@@ -47,6 +47,7 @@ var _arm_l: Node3D
 var _arm_r: Node3D
 var _leg_l: Node3D
 var _leg_r: Node3D
+var _blob: MeshInstance3D
 var _dust: CPUParticles3D
 ## W2 perf: one cached ray-query object reused by the autopilot's per-frame
 ## _ray() calls instead of allocating a PhysicsRayQueryParameters3D + array
@@ -62,56 +63,114 @@ func _ready() -> void:
 	_build_dust()
 
 
-func _box(size: Vector3, color: Color, pos: Vector3) -> MeshInstance3D:
+## VFX pass 2: shared primitive meshes + colour-keyed materials for the
+## character. Built once per player instance and reused by every body part
+## (no per-part mesh/material allocation).
+var _pmesh: Dictionary = {}
+var _pmat: Dictionary = {}
+
+
+func _capsule(radius: float, height: float) -> CapsuleMesh:
+	var key := "cap_%s_%s" % [radius, height]
+	if not _pmesh.has(key):
+		var m := CapsuleMesh.new()
+		m.radius = radius
+		m.height = height
+		m.radial_segments = 12
+		m.rings = 6
+		_pmesh[key] = m
+	return _pmesh[key]
+
+
+func _sphere(radius: float) -> SphereMesh:
+	var key := "sph_%s" % radius
+	if not _pmesh.has(key):
+		var m := SphereMesh.new()
+		m.radius = radius
+		m.height = radius * 2.0
+		m.radial_segments = 14
+		m.rings = 8
+		_pmesh[key] = m
+	return _pmesh[key]
+
+
+func _mat(color: Color, rough: float, rim: float) -> StandardMaterial3D:
+	var key := "%s_%.2f_%.2f" % [color, rough, rim]
+	if not _pmat.has(key):
+		_pmat[key] = GlowFx.lit_mat(color, rough, rim)
+	return _pmat[key]
+
+
+func _mi(mesh: Mesh, mat: StandardMaterial3D, pos: Vector3, scl: Vector3 = Vector3.ONE) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = size
-	mi.mesh = bm
-	mi.position = pos
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.85
-	# VFX: fine grain + bump so the block figure reads as a character instead
-	# of flat colour cubes. NO rim on characters (washes colours out).
-	GlowFx.decorate(mat, 1.2, 0.0, 0.25)
+	mi.mesh = mesh
 	mi.material_override = mat
+	mi.position = pos
+	mi.scale = scl
 	return mi
 
 
 func _build_visual() -> void:
-	var skin := Color(0.90, 0.72, 0.50)
-	var shirt := Color(0.25, 0.50, 0.85)
-	var pants := Color(0.20, 0.22, 0.40)
-	var hair := Color(0.35, 0.24, 0.14)
-	var shoe := Color(0.15, 0.15, 0.18)
+	# VFX pass 2: rounded, shaded runner -- capsule limbs with rounded ends,
+	# sphere head with hair + eyes, jacket torso, scarf + backpack, lit
+	# materials (skin rough 0.7 / cloth 0.9, subtle rim) and a contact blob
+	# shadow at the feet. Pivot node names/positions are UNCHANGED: the
+	# run/jump animation in _process drives _leg_l/_leg_r/_arm_l/_arm_r.
+	var skin := Color(0.92, 0.74, 0.55)
+	var jacket := Color(0.22, 0.44, 0.80)
+	var pants := Color(0.22, 0.24, 0.42)
+	var hair := Color(0.36, 0.24, 0.13)
+	var shoe := Color(0.16, 0.16, 0.20)
+	var scarf := Color(0.92, 0.48, 0.18)
+	var pack := Color(0.48, 0.40, 0.26)
+	var m_skin := _mat(skin, 0.70, 0.18)
+	var m_jacket := _mat(jacket, 0.90, 0.30)
+	var m_pants := _mat(pants, 0.90, 0.25)
+	var m_hair := _mat(hair, 0.75, 0.30)
+	var m_shoe := _mat(shoe, 0.55, 0.35)
+	var m_scarf := _mat(scarf, 0.95, 0.30)
+	var m_pack := _mat(pack, 0.85, 0.25)
+	var m_eye := _mat(Color(0.10, 0.10, 0.16), 0.35, 0.0)
 	_visual = Node3D.new()
 	_visual.name = "Visual"
 	_visual.position = Vector3(0, -0.7, 0)
 	add_child(_visual)
-	# Legs (pivot at hip y=0.5)
-	_leg_l = Node3D.new(); _leg_l.position = Vector3(-0.14, 0.5, 0); _visual.add_child(_leg_l)
-	_leg_l.add_child(_box(Vector3(0.22, 0.5, 0.24), pants, Vector3(0, -0.25, 0)))
-	_leg_l.add_child(_box(Vector3(0.24, 0.12, 0.30), shoe, Vector3(0, -0.46, -0.03)))
-	_leg_r = Node3D.new(); _leg_r.position = Vector3(0.14, 0.5, 0); _visual.add_child(_leg_r)
-	_leg_r.add_child(_box(Vector3(0.22, 0.5, 0.24), pants, Vector3(0, -0.25, 0)))
-	_leg_r.add_child(_box(Vector3(0.24, 0.12, 0.30), shoe, Vector3(0, -0.46, -0.03)))
-	# Torso
-	_visual.add_child(_box(Vector3(0.56, 0.60, 0.32), shirt, Vector3(0, 0.80, 0)))
-	# Arms (pivot at shoulder y=1.05)
-	_arm_l = Node3D.new(); _arm_l.position = Vector3(-0.37, 1.05, 0); _visual.add_child(_arm_l)
-	_arm_l.add_child(_box(Vector3(0.18, 0.50, 0.20), shirt, Vector3(0, -0.25, 0)))
-	_arm_l.add_child(_box(Vector3(0.18, 0.12, 0.20), skin, Vector3(0, -0.52, 0)))
-	_arm_r = Node3D.new(); _arm_r.position = Vector3(0.37, 1.05, 0); _visual.add_child(_arm_r)
-	_arm_r.add_child(_box(Vector3(0.18, 0.50, 0.20), shirt, Vector3(0, -0.25, 0)))
-	_arm_r.add_child(_box(Vector3(0.18, 0.12, 0.20), skin, Vector3(0, -0.52, 0)))
-	# Head + hair + face (faces -Z)
-	_visual.add_child(_box(Vector3(0.46, 0.46, 0.46), skin, Vector3(0, 1.33, 0)))
-	_visual.add_child(_box(Vector3(0.48, 0.14, 0.48), hair, Vector3(0, 1.52, 0)))
-	# Full hair back panel: from the chase cam the bare skin back of the head
-	# read as a featureless face (looked like the runner faced backwards).
-	_visual.add_child(_box(Vector3(0.48, 0.36, 0.10), hair, Vector3(0, 1.38, 0.20)))
-	_visual.add_child(_box(Vector3(0.09, 0.09, 0.02), Color(0.12, 0.12, 0.2), Vector3(-0.10, 1.36, -0.235)))
-	_visual.add_child(_box(Vector3(0.09, 0.09, 0.02), Color(0.12, 0.12, 0.2), Vector3(0.10, 1.36, -0.235)))
+	# Contact shadow (child of the ROOT, not _visual, so the squash spring
+	# does not distort it; hidden while airborne in _process).
+	var blob := GlowFx.blob_shadow_3d(0.95, 0.40)
+	blob.position = Vector3(0, -0.68, 0)
+	add_child(blob)
+	_blob = blob
+	# Legs (pivot at hip y=0.5): capsule limbs + rounded shoe ellipsoids.
+	_leg_l = Node3D.new(); _leg_l.name = "_leg_l"; _leg_l.position = Vector3(-0.14, 0.5, 0); _visual.add_child(_leg_l)
+	_leg_l.add_child(_mi(_capsule(0.105, 0.46), m_pants, Vector3(0, -0.24, 0)))
+	_leg_l.add_child(_mi(_sphere(0.13), m_shoe, Vector3(0, -0.46, -0.05), Vector3(1.0, 0.55, 1.40)))
+	_leg_r = Node3D.new(); _leg_r.name = "_leg_r"; _leg_r.position = Vector3(0.14, 0.5, 0); _visual.add_child(_leg_r)
+	_leg_r.add_child(_mi(_capsule(0.105, 0.46), m_pants, Vector3(0, -0.24, 0)))
+	_leg_r.add_child(_mi(_sphere(0.13), m_shoe, Vector3(0, -0.46, -0.05), Vector3(1.0, 0.55, 1.40)))
+	# Torso: capsule jacket + darker hem band + rounded backpack on the back.
+	_visual.add_child(_mi(_capsule(0.235, 0.62), m_jacket, Vector3(0, 0.80, 0)))
+	_visual.add_child(_mi(_sphere(0.235), m_pants, Vector3(0, 0.56, 0), Vector3(1.0, 0.35, 1.0)))
+	_visual.add_child(_mi(_sphere(0.20), m_pack, Vector3(0, 0.86, 0.20), Vector3(0.85, 1.05, 0.55)))
+	# Arms (pivot at shoulder y=1.05): capsule sleeves + sphere hands.
+	_arm_l = Node3D.new(); _arm_l.name = "_arm_l"; _arm_l.position = Vector3(-0.37, 1.05, 0); _visual.add_child(_arm_l)
+	_arm_l.add_child(_mi(_capsule(0.075, 0.42), m_jacket, Vector3(0, -0.22, 0)))
+	_arm_l.add_child(_mi(_sphere(0.085), m_skin, Vector3(0, -0.47, 0)))
+	_arm_r = Node3D.new(); _arm_r.name = "_arm_r"; _arm_r.position = Vector3(0.37, 1.05, 0); _visual.add_child(_arm_r)
+	_arm_r.add_child(_mi(_capsule(0.075, 0.42), m_jacket, Vector3(0, -0.22, 0)))
+	_arm_r.add_child(_mi(_sphere(0.085), m_skin, Vector3(0, -0.47, 0)))
+	# Head: sphere + layered hair cap (top + back + fringe) + eyes + nose.
+	# Faces -Z (forward); the chase cam sees the hair/backpack side.
+	_visual.add_child(_mi(_sphere(0.235), m_skin, Vector3(0, 1.36, 0)))
+	_visual.add_child(_mi(_sphere(0.245), m_hair, Vector3(0, 1.40, 0.03), Vector3(1.0, 0.86, 1.0)))
+	_visual.add_child(_mi(_sphere(0.20), m_hair, Vector3(0, 1.36, 0.12), Vector3(1.05, 0.95, 0.75)))
+	_visual.add_child(_mi(_sphere(0.10), m_hair, Vector3(0, 1.50, -0.14), Vector3(1.6, 0.55, 0.9)))
+	_visual.add_child(_mi(_sphere(0.030), m_eye, Vector3(-0.085, 1.38, -0.215)))
+	_visual.add_child(_mi(_sphere(0.030), m_eye, Vector3(0.085, 1.38, -0.215)))
+	_visual.add_child(_mi(_sphere(0.032), m_skin, Vector3(0, 1.32, -0.235)))
+	# Scarf: flattened sphere collar + a tail hanging down the back.
+	_visual.add_child(_mi(_sphere(0.19), m_scarf, Vector3(0, 1.13, 0), Vector3(1.25, 0.42, 1.25)))
+	_visual.add_child(_mi(_capsule(0.045, 0.26), m_scarf, Vector3(0.10, 0.98, 0.20)))
 
 
 func _build_dust() -> void:
@@ -288,6 +347,9 @@ func _process(delta: float) -> void:
 		_arm_l.rotation.x = 0.0
 		_arm_r.rotation.x = 0.0
 	_visual.rotation.z = lerpf(_visual.rotation.z, -_last_dir * 0.08, 0.2)
+	# Contact shadow only reads as grounding while on the ground.
+	if _blob != null:
+		_blob.visible = is_on_floor()
 	# Squash & stretch spring back to rest.
 	if absf(_squash) > 0.001:
 		_squash = move_toward(_squash, 0.0, delta * 5.0)

@@ -152,3 +152,41 @@ Procedural chiptune synth replaced with real CC0/OGA assets (commits `5743c73` +
 - **SFX**: 5 Kenney CC0 (jump/land/coin/fall/finish); Audio.gd loads `res://audio/sfx/*.ogg`, API unchanged.
 - **Credits**: CREDITS.md records 9 BGM + 5 SFX with per-track URL + license + download date (9/9 traceable; ethereal/soaring/neon_rush live-verified against OGA source pages).
 - **Tests**: tools/audio_assets_test.tscn 8/8 PASS. APK 27.03 -> 29.37 MB (+2.34 MB, within +3 MB budget).
+
+## VFX pass 2 — characters & scenes (2026-12-24)
+
+Visual-only pass (shared `_visual_v2_spec.md`): silhouette/shading/grounding, no
+gameplay/collision/level-data/HUD/audio changes.
+
+- **Player (`Player.gd _build_visual`)**: box hero -> rounded runner. Capsule limbs
+  (radial 12) + sphere head with layered hair cap/fringe + eyes + nose, capsule jacket
+  torso with hem band, backpack ellipsoid, scarf collar + tail, shoe/hand ellipsoids.
+  Materials via `GlowFx.lit_mat` (skin rough 0.70 / cloth 0.90, rim 0.18-0.35), cached
+  per instance (`_pmat`/`_pmesh` colour-keyed). `GlowFx.blob_shadow_3d` contact shadow
+  at the feet (root child, hidden while airborne). Pivot node names/positions
+  (`_leg_l/_leg_r/_arm_l/_arm_r`) and `_visual` offset UNCHANGED — animation code and
+  test node paths untouched.
+- **Scene (`LevelGen.gd`)**: new batched rounded-primitive system — `_prop_blob`
+  (sphere) / `_prop_cone` (cylinder top_radius 0; Godot 4 has no ConeMesh) /
+  `_prop_shadow` (shared `GlowFx.quad_mesh` + `shadow_mat`), flushed by
+  `_flush_round_props()` into MultiMesh groups (same scheme as `_flush_props`,
+  static shared unit sphere/cone meshes). Trees = tapered trunk + 3 overlapping
+  foliage spheres in varied greens; pines = cone tiers; rocks = squashed-sphere
+  boulder clusters; cacti get rounded caps; decoration islands get a themed grass
+  cap + capped grass tufts (organic themes only) + 3 soft clouds (outdoor themes,
+  no shadows). Sky: `ProceduralSkyMaterial` horizon band now themed
+  (`sky_horizon`/`ground_horizon`) instead of the engine default pale wash.
+- **Kit fix**: `fx/glow_fx.gd` `DEPTH_DRAW_NEVER` -> `DEPTH_DRAW_DISABLED` (the
+  former does not exist in Godot 4; the shared kit failed to parse without this).
+- **Budgets**: unique meshes 582 <= 2806, materials 251 <= 620, nodes 2864 <= 4400,
+  MultiMesh groups 170, particles unchanged (72 <= 96), lights unchanged.
+  Build-time delta measured with a temp bench: ~+0.35 ms/level (5.98 -> 6.32 ms).
+- **Verification (Godot 4.7.2)**: headless boot 0 ERROR lines; autopilot all 17
+  levels ALL_LEVELS_DONE, all falls=0, 0 ERROR lines; test_diversity 16/16,
+  test_reviewfix 8/8, test_camera_orbit 35/35, test_joystick PASS, w5_count
+  COUNT+DET PASS, w2_polish_test all sections PASS except PERF_BUILDMS
+  (avg 9.5-9.9 ms vs 7.53 threshold — PRE-EXISTING on this machine: baseline
+  before any vfx2 change measured 8.33-8.37 ms, same fail).
+- Screenshots: build/vfx2_l0.png / vfx2_l1.png / vfx2_l4.png (inspected; build/
+  gitignored, not committed).
+- 🔴 未 push。
