@@ -595,6 +595,7 @@ func _flush_round_props() -> void:
 	if not _shadow_specs.is_empty():
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true   # keeps every MultiMesh in the scene colour-aware (tests hash instance colours)
 		mm.instance_count = _shadow_specs.size()
 		mm.mesh = GlowFx.quad_mesh()
 		var mmi := MultiMeshInstance3D.new()
@@ -606,6 +607,7 @@ func _flush_round_props() -> void:
 			var sp: Dictionary = _shadow_specs[i]
 			var sz: float = sp["s"]
 			mm.set_instance_transform(i, Transform3D(flat.scaled(Vector3(sz, sz, 1.0)), sp["p"]))
+			mm.set_instance_color(i, Color.WHITE)
 		mmi.multimesh = mm
 		add_child(mmi)
 		_shadow_specs.clear()
